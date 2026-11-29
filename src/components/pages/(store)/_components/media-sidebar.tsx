@@ -1,6 +1,6 @@
 'use client';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { Archive, Camera, Mic, Settings, User } from 'lucide-react';
 import {
   Sidebar,
@@ -22,7 +22,7 @@ const items = [
   { href: '/account', label: 'Account & app', icon: User },
 ];
 export function MediaSidebar() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { setOpenMobile } = useSidebar();
   return (
     <Sidebar>

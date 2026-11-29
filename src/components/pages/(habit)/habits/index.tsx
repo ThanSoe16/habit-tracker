@@ -10,6 +10,8 @@ import { HomeHeader } from './_components/home-header';
 import { CalendarStrip } from './_components/calendar-strip';
 import { HomeMoodCheckIn } from './_components/home-mood-check-in';
 import { HabitListSkeleton } from './_components/habit-list-skeleton';
+import { isMobileApp } from '@/lib/native/runtime';
+import { MobileHabitStatus } from '@/components/pages/mobile/mobile-habit-status';
 
 const WeeklyHabitList = dynamic(
   () => import('./_components/weekly-habit-list').then((module) => module.WeeklyHabitList),
@@ -97,6 +99,7 @@ export default function Home({ initialViewMode = 'today' }: HomePageProps) {
 
         {/* Scrollable Daily Routine */}
         <section className="flex-1 space-y-3">
+          {isMobileApp && <MobileHabitStatus />}
           {viewMode === 'today' ? (
             <>
               <div className="flex items-center justify-between">

@@ -1,10 +1,11 @@
 import { createRequire } from 'node:module';
-import { mkdir, cp, writeFile, rm } from 'node:fs/promises';
+import { writeFile, rm } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { checkNativePreview, nativePreviewPath } from './native-preview.mjs';
+import { prepareNativeRoutes } from './native-routes.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -13,11 +14,9 @@ const { loadEnvConfig } = nextRequire('@next/env');
 const mode = process.argv[2];
 if (mode !== 'dev' && mode !== 'build') throw new Error('Expected dev or build.');
 loadEnvConfig(root, mode === 'dev');
-await mkdir(resolve(root, 'native/public'), { recursive: true });
-for (const name of ['habit-tracker-icon.png', 'favicon.ico']) {
-  await cp(resolve(root, 'public', name), resolve(root, 'native/public', name));
-}
-const markerPath = resolve(root, 'native/public', nativePreviewPath.slice(1));
+const target = resolve(root, 'native/desktop');
+await prepareNativeRoutes(root, target);
+const markerPath = resolve(target, 'public', nativePreviewPath.slice(1));
 if (mode === 'dev') {
   const projectId = createHash('sha256').update(root).digest('hex');
   await writeFile(markerPath, JSON.stringify({ kind: 'habit-tracker-native-preview', projectId }));
@@ -36,7 +35,7 @@ if (mode === 'dev') {
 } else {
   await rm(markerPath, { force: true });
 }
-const args = [require.resolve('next/dist/bin/next'), mode, 'native', '--webpack'];
+const args = [require.resolve('next/dist/bin/next'), mode, 'native/desktop', '--webpack'];
 if (mode === 'dev')
   args.push('--hostname', process.env.TAURI_DEV_HOST ?? '0.0.0.0', '--port', '1420');
 const child = spawn(process.execPath, args, {

@@ -10,7 +10,7 @@ import { useGoalsStore } from '@/features/goals/store/use-goals-store';
 import { countPendingGoals, emptyGoalsSnapshot } from '@/features/goals/services/manual-sync';
 import { runNativeGoalsSync } from '@/features/goals/services/native-sync';
 
-export function NativeSyncControl() {
+export function NativeSyncControl({ alwaysVisible = false }: { alwaysVisible?: boolean }) {
   const syncing = useNativeStatus((state) => state.syncing);
   const saving = useNativeStatus((state) => state.saving);
   const storageError = useNativeStatus((state) => state.storageError);
@@ -31,6 +31,7 @@ export function NativeSyncControl() {
     };
   }, []);
   const pending = countPendingGoals({ goals, settings }, baseline ?? emptyGoalsSnapshot);
+  if (!alwaysVisible && online && !pending && !saving && !storageError && !error) return null;
   const label = storageError
     ? 'Device save failed'
     : saving

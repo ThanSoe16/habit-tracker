@@ -1,6 +1,7 @@
 'use client';
 import { useHabitList } from '@/features/habits/services/list-queries';
 import { useHabitActions } from '@/features/habits/services/actions';
+import { habitPath } from '@/features/habits/utils/habit-path';
 import { InfiniteListEnd } from '@/components/shared/infinite-list';
 import { MyHabitCard } from './_components/my-habit-card';
 import { Plus } from 'lucide-react';
@@ -89,7 +90,7 @@ export default function MyHabitsPage({ defaultTab = 'habit' }: MyHabitsPageProps
                   <MyHabitCard
                     key={habit.id}
                     habit={habit}
-                    onClick={() => router.push(`/managements/${habit.id}`)}
+                    onClick={() => router.push(habitPath(habit.id))}
                   />
                 ))}
               </div>

@@ -1,6 +1,6 @@
 'use client';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { useSettingsRouter } from '@/features/settings/use-unsaved-changes';
-
 import * as React from 'react';
 import {
   Sidebar,
@@ -36,12 +36,12 @@ import {
 import { LogoutButton } from '@/components/shared/buttons/logout-button';
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
-import { usePathname } from 'next/navigation';
+
 
 export function BudgetAppSidebar() {
   const { name, avatarEmoji, theme, setTheme } = useUserStore();
   const router = useSettingsRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { setOpenMobile } = useShadcnSidebar();
 
   const isHomeActive = pathname === '/budget';

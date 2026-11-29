@@ -1,3 +1,5 @@
+import { normalizePathname } from '@/utils/normalize-pathname';
+
 export type LegacySyncTarget = 'user' | 'gym' | 'budget' | 'goals';
 
 export function routeStoreTargets(pathname: string): import('./route-stores').RouteStoreTarget[] {
@@ -8,6 +10,7 @@ export function routeStoreTargets(pathname: string): import('./route-stores').Ro
 
 /** Only dependencies of the visible route; shared profile settings are always needed. */
 export function routeSyncTargets(pathname: string): LegacySyncTarget[] {
+  pathname = normalizePathname(pathname);
   const targets: LegacySyncTarget[] = ['user'];
   if (pathname === '/account') return targets;
   if (
@@ -31,6 +34,7 @@ export function routeSyncTargets(pathname: string): LegacySyncTarget[] {
 export function budgetGroupsForRoute(
   pathname: string,
 ): import('../budget/services/budget-read-service').BudgetReadGroup[] | undefined {
+  pathname = normalizePathname(pathname);
   const base: import('../budget/services/budget-read-service').BudgetReadGroup[] = [
     'wallets',
     'settings',
@@ -54,6 +58,7 @@ export function budgetGroupsForRoute(
 export function gymScopeForRoute(
   pathname: string,
 ): 'session' | 'history' | 'metric-history' | 'settings' | 'plans' | 'profile' | undefined {
+  pathname = normalizePathname(pathname);
   if (pathname === '/workout/personal-info') return 'profile';
   if (
     [

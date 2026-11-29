@@ -6,7 +6,40 @@ import {
   createAccountStoreLifecycle,
   persistedAccountStore,
 } from '../src/features/sync/account-store-lifecycle.ts';
-import { routeStoreTargets } from '../src/features/sync/route-targets.ts';
+import {
+  routeStoreTargets,
+  routeSyncTargets,
+  budgetGroupsForRoute,
+  gymScopeForRoute,
+} from '../src/features/sync/route-targets.ts';
+
+test('bundled URLs select the same stores and data scopes after a reload', () => {
+  for (const route of [
+    '/account',
+    '/habits/today',
+    '/managements/plan',
+    '/managements/edit-personal-info',
+    '/workout/today',
+    '/workout/history',
+    '/workout/personal-info',
+    '/workout/personal-info-history',
+    '/workout-generals/settings',
+    '/budget',
+    '/budget/savings',
+    '/budget-generals/settings',
+    '/goals/settings',
+    '/store/gallery',
+    '/digital-wellbeing/settings',
+  ]) {
+    assert.deepEqual(routeStoreTargets(`${route}/`), routeStoreTargets(route), route);
+    assert.deepEqual(routeSyncTargets(`${route}/`), routeSyncTargets(route), route);
+    assert.deepEqual(budgetGroupsForRoute(`${route}/`), budgetGroupsForRoute(route), route);
+    assert.equal(gymScopeForRoute(`${route}/`), gymScopeForRoute(route), route);
+  }
+  assert.deepEqual(routeStoreTargets('/managements/plan/'), ['gym']);
+  assert.equal(gymScopeForRoute('/workout/today/'), 'session');
+  assert.deepEqual(budgetGroupsForRoute('/budget/savings/'), ['wallets', 'settings']);
+});
 
 function deferred() {
   let resolve;

@@ -1,6 +1,6 @@
 'use client';
-
-import { useRouter, usePathname } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
+import { useRouter } from 'next/navigation';
 import { Clock3, Home, ListChecks, Plus, Settings } from 'lucide-react';
 import {
   Sidebar,
@@ -17,6 +17,7 @@ import {
 import { LogoutButton } from '@/components/shared/buttons/logout-button';
 
 const links = [
+  { href: '/habits/today', label: 'Today’s habits', icon: ListChecks },
   { href: '/goals', label: 'Home', icon: Home },
   { href: '/goals/manage', label: 'Goal list', icon: ListChecks },
   { href: '/goals/create', label: 'Create goal', icon: Plus },
@@ -26,7 +27,7 @@ const links = [
 
 export function NativeGoalsSidebar() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { setOpenMobile } = useSidebar();
   return (
     <Sidebar>

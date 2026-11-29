@@ -5,6 +5,7 @@ import { ConfirmationDialog } from '@/components/shared/dialog/confirmation-dial
 import { useRouter } from 'next/navigation';
 import { useHabitDetail } from '@/features/habits/services/list-queries';
 import { useHabitActions } from '@/features/habits/services/actions';
+import { habitPath } from '@/features/habits/utils/habit-path';
 import { ChevronLeft, Pencil, Trash2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 // Assuming we have a Calendar component or we'll build a simplified one for stats
@@ -112,7 +113,7 @@ export default function HabitDetail({ id }: { id: string }) {
         <div className="flex gap-1">
           <button
             aria-label="Edit habit"
-            onClick={() => router.push(`/managements/${habit.id}/edit`)}
+            onClick={() => router.push(habitPath(habit.id, true))}
             className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors"
           >
             <Pencil className="w-5 h-5 text-gray-400" />

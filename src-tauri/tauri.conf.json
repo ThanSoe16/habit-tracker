@@ -1,18 +1,18 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Goal Tracker",
-  "version": "0.1.0",
+  "productName": "Habit Tracker",
+  "version": "2.0.2",
   "identifier": "com.habittracker.goals",
   "build": {
     "beforeDevCommand": "pnpm dev:native",
     "beforeBuildCommand": "pnpm build:native",
     "devUrl": "http://localhost:1420",
-    "frontendDist": "../native/out"
+    "frontendDist": "../native/desktop/out"
   },
   "app": {
-    "windows": [{ "label": "main", "title": "Goal Tracker", "width": 430, "height": 850 }],
+    "windows": [{ "label": "main", "title": "Habit Tracker", "width": 430, "height": 850 }],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co"
+      "csp": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; media-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://*.supabase.co wss://*.supabase.co"
     }
   },
   "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png"] }

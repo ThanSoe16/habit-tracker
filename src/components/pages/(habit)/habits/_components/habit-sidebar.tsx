@@ -1,5 +1,5 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import * as React from 'react';
 import {
   Sidebar,
@@ -31,7 +31,7 @@ import {
 import { LogoutButton } from '@/components/shared/buttons/logout-button';
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface HabitSidebarProps {
   onSelectViewMode?: (mode: 'today' | 'weekly' | 'overall' | 'history') => void;
@@ -43,7 +43,7 @@ export function HabitAppSidebar({ onSelectViewMode }: HabitSidebarProps) {
   const theme = useUserStore((state) => state.theme);
   const setTheme = useUserStore((state) => state.setTheme);
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
   const { setOpenMobile } = useShadcnSidebar();

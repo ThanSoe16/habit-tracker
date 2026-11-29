@@ -39,7 +39,8 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const sanitized = e.target.value.replace(/[<>:{}]/g, '');
+      // Time controls require the colon in HH:mm; stripping it clears the native input.
+      const sanitized = type === 'time' ? e.target.value : e.target.value.replace(/[<>:{}]/g, '');
 
       const limited = typeof maxLength === 'number' ? sanitized.slice(0, maxLength) : sanitized;
 

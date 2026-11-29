@@ -1,6 +1,6 @@
 'use client';
-
-import { usePathname, useRouter } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
+import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
@@ -36,7 +36,7 @@ export function GoalsShell({
   sidebar?: React.ReactNode;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const goalsSync = useSettingsSync((state) => state.goals);
   const goalsReady = useGoalsStore((state) => state.ready);
   const header = getHeader(pathname);
@@ -108,7 +108,7 @@ export function GoalsShell({
               )
             )}
 
-            {isNativeApp && <NativeSyncControl />}
+            {isNativeApp && <NativeSyncControl alwaysVisible={isSettings} />}
             {!isNativeApp && goalsSync.status === 'error' && (
               <div
                 role="alert"

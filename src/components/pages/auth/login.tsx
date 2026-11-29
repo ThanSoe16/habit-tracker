@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sparkles } from 'lucide-react';
+import Image from 'next/image';
 import { authService } from '@/lib/supabase/auth';
 import { EmailAuthForm } from './_components/email-auth-form';
 
@@ -48,9 +48,13 @@ export default function LoginPage() {
 
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-purple-600 to-indigo-600 text-white flex items-center justify-center text-2xl mx-auto shadow-lg shadow-purple-500/25">
-            <Sparkles className="w-7 h-7" />
-          </div>
+          <Image
+            src="/logo/196.png"
+            alt="Habit Tracker"
+            width={56}
+            height={56}
+            className="mx-auto"
+          />
           <h1 className="text-2xl font-black tracking-tight text-gray-900 dark:text-white">
             Your personal tracker
           </h1>

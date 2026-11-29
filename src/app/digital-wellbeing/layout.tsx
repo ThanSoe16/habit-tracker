@@ -1,6 +1,5 @@
 'use client';
-
-import { usePathname } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { cn } from '@/utils/cn';
 import type { ReactNode } from 'react';
 import { AuthGuard } from '@/components/providers/auth-guard';
@@ -10,7 +9,7 @@ import { WellbeingPageHeader } from '@/features/wellbeing/components/wellbeing-p
 import { WellbeingSidebar } from '@/features/wellbeing/components/wellbeing-sidebar';
 
 export default function DigitalWellbeingLayout({ children }: { children: ReactNode }) {
-  const isSettings = usePathname().endsWith('/settings');
+  const isSettings = useAppPathname().endsWith('/settings');
   return (
     <AuthGuard>
       <SidebarProvider defaultOpen={false}>

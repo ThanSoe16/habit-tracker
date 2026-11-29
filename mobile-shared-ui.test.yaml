@@ -1,0 +1,192 @@
+fileType: momentic/test/v2
+id: neat-helpful-dear-keeps-highly
+url: http://127.0.0.1:1421/login
+viewport:
+  width: 390
+  height: 844
+description: Verify shared application screens using an isolated synthetic account.
+before:
+  - mock:
+      substring: .supabase.co
+      responseGenerator: |
+        const id = '00000000-0000-4000-8000-000000000099';
+        const url = new URL(mock.request.url);
+        const accept = mock.request.headers.get('accept') ?? '';
+        const profile = {
+          id: 'default_user', user_id: id, name: 'Parity test', theme: 'light',
+          joined_at: '2026-01-01T00:00:00Z', reminders_enabled: false,
+          appearance_settings: { reduceMotion: true },
+        };
+        const user = {
+          id, aud: 'authenticated', role: 'authenticated', email: 'parity@example.test',
+          app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z',
+        };
+        const data = url.pathname === '/auth/v1/user' ? user
+          : url.pathname === '/rest/v1/user_profiles' ? [profile]
+          : accept.includes('vnd.pgrst.object') ? null : [];
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json', 'Content-Range': '*/0',
+            'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range',
+          },
+        });
+  - checkPageContains: Your personal tracker
+  - click: Sign in button
+  - checkPageContains: Enter a valid email address.
+  - checkPageContains: Use at least 6 characters.
+  - navigate: /auth/login
+  - checkPageContains: Your personal tracker
+  - navigate: /auth/callback
+  - waitForUrl: /login
+  - checkPageContains: Your personal tracker
+  - navigate: /
+  - waitForUrl: /login
+  - checkPageContains: Your personal tracker
+  - javascript:
+      environment: browser
+      code: |
+        const id = '00000000-0000-4000-8000-000000000099';
+        const user = {
+          id, aud: 'authenticated', role: 'authenticated', email: 'parity@example.test',
+          app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z',
+        };
+        const exp = Math.floor(Date.now() / 1000) + 86400;
+        const jwt = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) + '.'
+          + btoa(JSON.stringify({ sub: id, exp, role: 'authenticated' })) + '.test';
+        localStorage.setItem('sb-znuymeaxcxjsmrafvlht-auth-token', JSON.stringify({
+          access_token: jwt, refresh_token: 'synthetic-test-refresh-token',
+          expires_at: exp, expires_in: 86400, token_type: 'bearer', user,
+        }));
+steps:
+  - navigate: /
+  - waitForUrl: /habits/
+  - softAssert: The signed-in home opens the daily habits page with its calendar and filters, without a login or loading screen.
+  - navigate: '/account/'
+  - softAssert: 'The account profile and preferences are loaded. Module settings links include Habits, Workouts, Mood, Budget, Media, and Goals. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/'
+  - softAssert: 'The wallet summary, currency selector, and shortcuts for Income, Expenses, and Loan & Borrow are visible. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget-generals/reports/'
+  - softAssert: 'Financial summary figures and the detailed history or a no-history state are loaded. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget-generals/settings/'
+  - softAssert: 'Currency preferences and wallet balance inputs are visible without a loading or query error.'
+  - scrollDown: 1200
+  - softAssert: 'Backup and restore controls and Reset budget data are visible without an application error.'
+  - navigate: '/budget/exchange/'
+  - softAssert: 'The exchange history shows conversion records or No Exchange History. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/expenses/'
+  - softAssert: 'Expense records or a no-activity state are rendered with currency filters. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/family/'
+  - softAssert: 'The family budget page shows family-member totals, filters, and transfer records or a clear empty state. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/gold/'
+  - softAssert: 'Gold balances and records or No gold records yet are loaded. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/income/'
+  - softAssert: 'Income records or the no-income empty state are rendered with currency filters. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/loans/'
+  - softAssert: 'Loan type, settlement status, and currency filters are displayed with loan records or No loan records. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/relationship-funds/'
+  - softAssert: 'The relationship fund summary and filters show transactions or No fund records found. Do not export private records or record money. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/salary/'
+  - softAssert: 'Salary templates or the no-template state are loaded. Do not trigger Payout Now. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/budget/savings/'
+  - softAssert: 'Savings records or Start your first saving is shown. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/'
+  - softAssert: 'Wellbeing metrics and a daily goal are loaded, with app usage or an empty state. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/app-limits/'
+  - softAssert: 'Existing app limits or No app limits yet is shown. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/app-usage/'
+  - softAssert: 'Usage metrics and app records or No app activity yet are loaded. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/bedtime/'
+  - softAssert: 'The bedtime form includes bedtime and wake times, active days, and unsupported device-control notices. Do not save a schedule. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/challenges/'
+  - softAssert: 'The challenges page shows available challenge cards with descriptions and enrollment controls, or No challenges are available. Do not join or cancel a challenge. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/focus/'
+  - softAssert: 'Focus duration controls and history are loaded without errors. With no apps recorded, the page explains that no apps are available, offers Add an app limit, and disables starting until an app is selected.'
+  - navigate: '/digital-wellbeing/insights/'
+  - softAssert: 'Weekly wellbeing metrics and insights or the no-insights state are loaded. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/digital-wellbeing/settings/'
+  - softAssert: 'Settings are loaded. Unavailable usage-alert and native permission switches are disabled; Save settings is disabled with no changes. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/generals/reports/'
+  - softAssert: 'Summary statistics and completion charts have rendered. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/generals/settings/'
+  - softAssert: 'Habit view preferences are loaded as interactive controls, with an app settings link. No unsaved or failed-save alert is shown. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/goals/'
+  - softAssert: 'The goals home shows wish cards with progress or No wishes yet. Navigation for goals is present. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/goals/create/'
+  - softAssert: 'The goal form has a name, why it matters, optional target date and amount, currency, places, and steps fields. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/goals/history/'
+  - softAssert: 'Completed goal records are shown or No history yet is displayed with Completed goals will appear here. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/goals/manage/'
+  - softAssert: 'The active goals section shows goal records or No active goals, and Create goal is available. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/goals/settings/'
+  - softAssert: 'The completed-goal preference is loaded. Clear completed goals is disabled when the completed count is zero; otherwise it is available. Do not clear history. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/habits/history/'
+  - softAssert: 'The history view shows completed habit entries grouped by date, or No history yet. Go to today is available. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/habits/overall/'
+  - softAssert: 'The overall view shows habit calendar grids and statistics or the No habits created yet empty state. It is not the daily filter view. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/habits/today/'
+  - softAssert: 'The daily calendar and All, Pending, Completed filters are visible. The habit list shows records or a legitimate empty state. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/habits/weekly/'
+  - softAssert: 'The weekly view shows habit cards with seven day columns or the No habits created yet empty state. Daily All/Pending/Completed filter buttons are absent. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/managements/create/'
+  - softAssert: 'The create form includes a name field and habit configuration controls. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: "{{ !env.BASE_URL.includes(':1421') && !env.BASE_URL.includes(':1420') ? '/managements/e2e-missing-habit' : '/managements/detail/?id=e2e-missing-habit' }}"
+  - softAssert: 'The /managements/detail?id=e2e-missing-habit page has finished loading and shows its content or a legitimate empty or unavailable-record state. No login form, application error, failed query or loading skeleton is shown.'
+  - navigate: '/managements/edit-personal-info/'
+  - softAssert: 'The edit profile form shows gender, date of birth, height and weight controls without a query or application error.'
+  - scrollDown: 600
+  - softAssert: The hydration goal controls are visible without an application error.
+  - scrollDown: 600
+  - softAssert: The activity goal and activity level controls and Save and Update Profile button are visible without an application error.
+  - navigate: "{{ !env.BASE_URL.includes(':1421') && !env.BASE_URL.includes(':1420') ? '/managements/e2e-missing-habit/edit' : '/managements/edit/?id=e2e-missing-habit' }}"
+  - softAssert: 'The /managements/edit?id=e2e-missing-habit page has finished loading and shows its content or a legitimate empty or unavailable-record state. No login form, application error, failed query or loading skeleton is shown.'
+  - navigate: '/managements/one-time/'
+  - softAssert: 'The management list shows the appropriate habit/task records or its empty state, with a Create habit button. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/managements/plan/'
+  - softAssert: 'The seven-day plan has day selectors and a workout list or Rest & Recovery Day. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/managements/regular/'
+  - softAssert: 'The management list shows the appropriate habit/task records or its empty state, with a Create habit button. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/mood/'
+  - softAssert: 'The mood calendar displays a month heading, weekday labels, and selectable dates. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/mood-generals/reports/'
+  - softAssert: 'Mood counts, percentages, and distribution labels are rendered, including zero counts when no data exists. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/mood-generals/settings/'
+  - softAssert: 'Reminder and tracking preferences are loaded without a failed-save message. Do not change notification or tracking preferences. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/mood/history/'
+  - softAssert: 'Mood entries show their labels and dates, or the No mood history yet state is displayed. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/mood/today/'
+  - softAssert: 'The mood calendar displays a month heading, weekday labels, and selectable dates. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/store/'
+  - softAssert: 'Voice, Photo, and Video shortcut cards show file counts. Recent media cards or No media stored yet are shown.'
+  - navigate: '/store-generals/report/'
+  - softAssert: 'Storage totals and Voice Memos, Photos, Videos breakdowns render, including zero usage for an empty library. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/store-generals/settings/'
+  - softAssert: 'The library count, refresh status, refresh or retry control, and browser permissions explanation are visible. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/store/gallery/'
+  - softAssert: 'The capture/gallery page shows camera/video controls and stored photos/videos or its empty state. Do not start recording, capture a photo, or open a file picker. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/store/voice/'
+  - softAssert: 'The voice recorder shows a recording control and saved voice memos or its empty state. A microphone-permission notice is acceptable when capture has not started. Do not record or save audio. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/wellbeing/'
+  - softAssert: 'The legacy wellbeing route redirects to /digital-wellbeing and its main content loads without a login form. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/wellbeing/progress/'
+  - softAssert: 'The legacy wellbeing route redirects to /digital-wellbeing and its main content loads without a login form. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/wellbeing/session/'
+  - softAssert: 'The legacy wellbeing route redirects to /digital-wellbeing/focus and its main content loads without a login form. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/wellbeing/settings/'
+  - softAssert: 'The legacy wellbeing route redirects to /digital-wellbeing/settings and its main content loads without a login form. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout-generals/reports/'
+  - softAssert: 'Workout counts, sets, and muscle-group statistics have rendered, including zero-data values when appropriate. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout-generals/settings/'
+  - softAssert: 'Workout settings are loaded and the Rest timer control is available. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/history/'
+  - softAssert: 'The history shows logged workout records or No workout history logged yet. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/hydration-progress/'
+  - softAssert: 'The daily hydration total, goal, and add-water controls are visible. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/personal-info/'
+  - softAssert: 'Weight, hydration, and body metrics are loaded. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/personal-info-history/'
+  - softAssert: 'The monthly body metrics list or no-logs state is visible with month navigation. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/today/'
+  - softAssert: 'The daily workout page displays a date/day selector and the workout exercise plan or a rest-day state. It is not a loading or login screen. A loading skeleton, query error, or application error does not satisfy this check.'
+  - navigate: '/workout/weight-progress/'
+  - softAssert: 'Current weight and goal configuration are rendered. A loading skeleton, query error, or application error does not satisfy this check.'

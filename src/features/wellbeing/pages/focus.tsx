@@ -1,5 +1,6 @@
 'use client';
 import { useFocusHistory } from '../hooks/use-focus-history';
+import Link from 'next/link';
 import { InfiniteListEnd } from '@/components/shared/infinite-list';
 
 import { useState, useSyncExternalStore } from 'react';
@@ -133,6 +134,15 @@ export default function FocusModePage() {
                 </Badge>
               </div>
               <div className="flex flex-col gap-2">
+                {!focusApps.length && (
+                  <FieldDescription role="status">
+                    No apps are available yet.{' '}
+                    <Link href="/digital-wellbeing/app-limits" className="text-primary underline">
+                      Add an app limit
+                    </Link>{' '}
+                    to choose an app for focus.
+                  </FieldDescription>
+                )}
                 {focusApps.map((app) => (
                   <Field key={app.id}>
                     <FieldLabel

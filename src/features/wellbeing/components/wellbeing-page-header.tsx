@@ -1,12 +1,11 @@
 'use client';
-
-import { usePathname } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { SettingsPageHeader } from '@/components/shared/settings/settings-page-header';
 import { DIGITAL_WELLBEING_ROUTES } from '../constants/routes';
 
 export function WellbeingPageHeader() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const route =
     DIGITAL_WELLBEING_ROUTES.find((item) =>
       item.exact ? pathname === item.href : pathname.startsWith(item.href),

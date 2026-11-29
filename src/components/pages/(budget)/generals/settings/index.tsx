@@ -29,6 +29,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useUnsavedChanges } from '@/features/settings/use-unsaved-changes';
+import { exportFile } from '@/lib/native/export-file';
 
 const codes = Object.keys(CURRENCIES) as CurrencyCode[];
 
@@ -104,20 +105,19 @@ export default function BudgetSettingsPage() {
   const [backup, setBackup] = useState<BudgetBackup | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [reading, setReading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [formKey, setFormKey] = useState(0);
-  const exportBackup = () => {
+  const exportBackup = async () => {
+    setExporting(true);
     try {
       const blob = new Blob([JSON.stringify(createBudgetBackup(store), null, 2)], {
         type: 'application/json',
       });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `habit-budget-${new Date().toISOString().slice(0, 10)}.json`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      await exportFile(blob, `habit-budget-${new Date().toISOString().slice(0, 10)}.json`);
     } catch {
       toast.error('Could not export this budget. Check your records for invalid values.');
+    } finally {
+      setExporting(false);
     }
   };
   const readBackup = async (file?: File) => {
@@ -168,9 +168,9 @@ export default function BudgetSettingsPage() {
         icon={HardDriveDownload}
         description="Back up balances, transactions, salary templates, family records, loans, gold holdings, and budget preferences."
       >
-        <Button variant="outline" onClick={exportBackup}>
+        <Button variant="outline" disabled={exporting} onClick={() => void exportBackup()}>
           <Download data-icon="inline-start" />
-          Export backup
+          {exporting ? 'Exporting…' : 'Export backup'}
         </Button>
         <Field>
           <FieldLabel htmlFor="budget-import">

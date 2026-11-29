@@ -6,8 +6,9 @@ import { habitRecordSchema, type Habit } from '../types';
 import { mapHabitRow, type HabitRow } from '../types/habit-row';
 export { habitRowSchema, type HabitRow } from '../types/habit-row';
 
-const columns =
+export const habitColumns =
   'id, name, color, emoji, frequency, repeat_days, type, habit_kind, start_date, end_date, time_of_day, reminder_time, reminder_snooze_minutes, end_habit_date, end_habit_days, specific_dates, unit_type, unit, goal_value, timer_mode, time_unit, history, streak, sort_order, created_at';
+const columns = habitColumns;
 
 export const habitsService = {
   async list(page: number, signal: AbortSignal, type?: 'habit' | 'task') {

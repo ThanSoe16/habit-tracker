@@ -1,6 +1,7 @@
 'use client';
 
 import { useHabitTimer } from '@/features/habits/hooks/use-habit-timer';
+import { useQueryIdentity } from '@/components/providers/query-provider';
 import { Play, Pause, RotateCcw, FastForward, X, Plus, Minus } from 'lucide-react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { Flex } from '@radix-ui/themes';
@@ -41,15 +42,19 @@ function TimerInnerForm({
     isCountDown,
   );
 
-  const { seconds, isRunning, toggleRunning, reset, adjustMinute } = useHabitTimer(
-    initialSecs,
-    totalGoalSeconds,
-    isCountDown,
-  );
+  const userId = useQueryIdentity();
+  const { seconds, isRunning, toggleRunning, reset, adjustMinute, ready, error, retry, pause } =
+    useHabitTimer(
+      initialSecs,
+      totalGoalSeconds,
+      isCountDown,
+      `${userId ?? 'unassigned'}:${habit.id}:${dateString}`,
+    );
   const progress = getTimerProgress(seconds, totalGoalSeconds, isCountDown);
   const { remainingSeconds, completedSeconds } = progress;
 
-  const handleFinishSave = () => {
+  const handleFinishSave = async () => {
+    if (!ready || !(await pause())) return;
     onSaveProgress(habit.id, dateString, progress.timeTaken, progress.completed);
     onClose();
   };
@@ -58,6 +63,15 @@ function TimerInnerForm({
 
   return (
     <HabitSheetBody>
+      {!ready && <p role="status">Opening saved timer…</p>}
+      {error && (
+        <p role="alert">
+          {error}{' '}
+          <button type="button" onClick={() => void retry()}>
+            Retry save
+          </button>
+        </p>
+      )}
       <HabitSheetHeader
         title={habit.name}
         description={
@@ -71,6 +85,7 @@ function TimerInnerForm({
         <button
           type="button"
           onClick={() => adjustMinute(-1)}
+          disabled={!ready}
           aria-label="Decrease timer by one minute"
           className="absolute left-0 z-10 size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shadow-xs hover:scale-105 active:scale-95 transition-transform"
         >
@@ -119,6 +134,7 @@ function TimerInnerForm({
         <button
           type="button"
           onClick={() => adjustMinute(1)}
+          disabled={!ready}
           aria-label="Increase timer by one minute"
           className="absolute right-0 z-10 size-12 rounded-full bg-primary/10 text-primary flex items-center justify-center shadow-xs hover:scale-105 active:scale-95 transition-transform"
         >
@@ -147,6 +163,7 @@ function TimerInnerForm({
           <button
             type="button"
             onClick={reset}
+            disabled={!ready}
             className="p-2 text-primary hover:scale-110 transition-transform"
             title="Reset"
           >
@@ -168,7 +185,7 @@ function TimerInnerForm({
         <HabitSheetButton
           type="button"
           onClick={toggleRunning}
-          disabled={isCountDown && seconds === 0 && !isRunning}
+          disabled={!ready || (isCountDown && seconds === 0 && !isRunning)}
           variant={isRunning ? 'secondary' : 'default'}
           className="flex-1"
         >
@@ -206,11 +223,13 @@ export function HabitTimerModal({
   onClose,
   onSaveProgress,
 }: HabitTimerModalProps) {
+  const userId = useQueryIdentity();
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent>
         {isOpen && (
           <TimerInnerForm
+            key={`${userId}:${habit.id}:${date.toLocaleDateString('en-CA')}:${habit.goalValue}:${habit.timerMode}:${habit.timeUnit}`}
             habit={habit}
             date={date}
             onClose={onClose}

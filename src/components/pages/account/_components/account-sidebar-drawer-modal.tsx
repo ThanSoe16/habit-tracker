@@ -1,5 +1,5 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import {
   User,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 interface AccountSidebarDrawerModalProps {
   isOpen: boolean;
@@ -23,7 +23,7 @@ interface AccountSidebarDrawerModalProps {
 export function AccountSidebarDrawerModal({ isOpen, onClose }: AccountSidebarDrawerModalProps) {
   const { name, avatarEmoji } = useUserStore();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
 
   const menuSections = [
     {
@@ -149,7 +149,7 @@ export function AccountSidebarDrawerModal({ isOpen, onClose }: AccountSidebarDra
           {/* Footer */}
           <div className="p-4 border-t border-gray-100 dark:border-zinc-800">
             <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-              Habit Tracker v1.0.0
+              Habit Tracker v2.0.2
             </p>
           </div>
         </div>

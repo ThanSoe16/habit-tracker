@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { Download, X, FileText, Image as ImageIcon } from 'lucide-react';
-import { toPng } from 'html-to-image';
+import { X, FileText, Image as ImageIcon } from 'lucide-react';
+import { toBlob } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { formatCurrency, CurrencyCode, CURRENCIES } from '@/store/use-budget-store';
 import { cn } from '@/utils/cn';
+import { exportFile } from '@/lib/native/export-file';
 
 export interface ExportRowItem {
   date: string;
@@ -62,7 +63,11 @@ export function ExportTableModal({
       doc.text(subtitle, 14, 24);
 
       doc.setFontSize(9);
-      doc.text(`Generated: ${new Date().toLocaleDateString()}  |  Total Records: ${rows.length}`, 14, 29);
+      doc.text(
+        `Generated: ${new Date().toLocaleDateString()}  |  Total Records: ${rows.length}`,
+        14,
+        29,
+      );
 
       // 3. Table Rows Data
       const tableHeaders = [['Date', 'From / Title', 'Category / Type', 'Amount']];
@@ -130,8 +135,14 @@ export function ExportTableModal({
         summaryLineY += 5;
       });
 
-      doc.save(`${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`);
-      toast.success('PDF statement downloaded successfully!');
+      const result = await exportFile(
+        doc.output('blob'),
+        `${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.pdf`,
+      );
+      if (result !== 'cancelled')
+        toast.success(
+          result === 'shared' ? 'PDF statement exported.' : 'PDF statement downloaded.',
+        );
     } catch (err) {
       console.error('Failed to export PDF:', err);
       toast.error('Failed to generate PDF');
@@ -147,15 +158,17 @@ export function ExportTableModal({
       // Wait for state change to expand full height DOM
       await new Promise((resolve) => setTimeout(resolve, 150));
 
-      const dataUrl = await toPng(tableRef.current, {
+      const blob = await toBlob(tableRef.current, {
         cacheBust: true,
         pixelRatio: 2,
       });
-      const link = document.createElement('a');
-      link.download = `${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.png`;
-      link.href = dataUrl;
-      link.click();
-      toast.success('PNG image downloaded successfully!');
+      if (!blob) throw new Error('Could not generate the image.');
+      const result = await exportFile(
+        blob,
+        `${title.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.png`,
+      );
+      if (result !== 'cancelled')
+        toast.success(result === 'shared' ? 'PNG image exported.' : 'PNG image downloaded.');
     } catch (err) {
       console.error('Failed to export PNG:', err);
       toast.error('Failed to generate PNG image');
@@ -228,10 +241,7 @@ export function ExportTableModal({
               {/* Table Body Rows */}
               {rows.length > 0 ? (
                 <div
-                  className={cn(
-                    'space-y-2 pr-1',
-                    !isExporting && 'max-h-[360px] overflow-y-auto',
-                  )}
+                  className={cn('space-y-2 pr-1', !isExporting && 'max-h-[360px] overflow-y-auto')}
                 >
                   {rows.map((row, idx) => (
                     <div
@@ -288,8 +298,8 @@ export function ExportTableModal({
                           val > 0
                             ? 'text-emerald-400'
                             : val < 0
-                            ? 'text-rose-400'
-                            : 'text-zinc-300',
+                              ? 'text-rose-400'
+                              : 'text-zinc-300',
                         )}
                       >
                         {val > 0 ? '+' : ''}

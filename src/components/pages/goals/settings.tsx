@@ -12,7 +12,6 @@ import {
   SettingsSwitch,
 } from '@/components/settings/settings-controls';
 import { useGoalsStore } from '@/features/goals/store/use-goals-store';
-import { isNativeApp } from '@/lib/native/runtime';
 
 export default function GoalsSettingsPage() {
   const [clearOpen, setClearOpen] = useState(false);
@@ -54,7 +53,7 @@ export default function GoalsSettingsPage() {
         </Button>
       </SettingsSection>
 
-      {!isNativeApp && <AppSettingsLink />}
+      <AppSettingsLink />
 
       <ConfirmationDialog
         open={clearOpen}

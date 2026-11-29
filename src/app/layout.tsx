@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist_Mono, Inter } from 'next/font/google';
 import '../styles/globals.css';
+import '../styles/mobile.css';
+import { isMobileApp } from '@/lib/native/runtime';
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
   userScalable: false,
+  ...(isMobileApp ? { viewportFit: 'cover' as const } : {}),
 };
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -71,7 +74,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable}${isMobileApp ? ' mobile-app' : ''}`}>
       <body className={`${geistMono.variable} antialiased`}>
         <NuqsAdapter>
           <SupabaseSyncProvider>

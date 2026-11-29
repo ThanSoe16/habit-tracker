@@ -1,4 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core';
+import { Capacitor } from '@capacitor/core';
+import { indexedDbStorage } from './indexed-db-storage';
 import type { StateStorage } from 'zustand/middleware';
 import { createQueuedStorage } from './queued-storage';
 import { useNativeStatus } from './status';
@@ -6,6 +8,8 @@ import { useNativeStatus } from './status';
 let database: Promise<StateStorage> | undefined;
 
 async function loadStorage(): Promise<StateStorage> {
+  // Capacitor uses the same IndexedDB database as mobile habits and timers.
+  if (Capacitor.isNativePlatform()) return indexedDbStorage;
   // Browser previews use browser storage; installed Tauri apps always use SQLite.
   if (!isTauri()) return localStorage;
   if (!database) {

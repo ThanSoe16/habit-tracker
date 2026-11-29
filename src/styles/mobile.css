@@ -1,0 +1,15 @@
+/* Capacitor shares the website's styles; only device safe areas differ. */
+.mobile-app body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.mobile-app [data-bottom-nav] {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+.mobile-app [data-slot='sheet-content'] {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.mobile-app [data-slot='drawer-content'][data-vaul-drawer-direction='bottom'] {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}

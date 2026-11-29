@@ -11,6 +11,11 @@ import { replaceCachedHabit } from './habit-cache';
 import { calculateStreak } from '../utils/streak';
 import { createHabitCompletion } from '../utils/completion';
 import { toast } from 'sonner';
+import { isMobileApp } from '@/lib/native/runtime';
+import { useDeviceConnection } from '@/lib/native/connectivity';
+import { mobileHabits } from '../store/mobile-habit-store';
+import { syncMobileHabits } from './sync-mobile-habits';
+import { changeMobileHistory } from './mobile-history';
 
 type Write =
   | { id: string; update: (habit: Habit) => Habit }
@@ -21,10 +26,22 @@ export function useHabitActions() {
   const userId = useQueryIdentity()!;
   const client = useQueryClient();
   const mutation = useMutation({
+    networkMode: isMobileApp ? 'always' : 'online',
     mutationKey: ['habits', userId, 'write'],
     scope: { id: `habit-writes:${userId}` },
     mutationFn: async (input: Write) => {
       const revision = identityRevision();
+      if (isMobileApp) {
+        if (useDeviceConnection.getState().connected !== true)
+          throw new Error(
+            'Connect to create, edit or delete habits. Daily progress can be saved offline.',
+          );
+        await syncMobileHabits();
+        assertIdentityRevision(revision);
+        const state = mobileHabits.store.getState();
+        if (state.userId !== userId || state.pending.length || state.syncError)
+          throw new Error('Sync your saved progress before editing this habit.');
+      }
       await requireIdentity(userId);
       await client.cancelQueries({ queryKey: habitKeys.scope(userId) });
       assertIdentityRevision(revision);
@@ -32,6 +49,8 @@ export function useHabitActions() {
         if (!(await habitsService.deleteHabit(input.remove)))
           throw new Error('Could not delete the habit.');
         replaceCachedHabit(client, userId, null, input.remove);
+        if (isMobileApp)
+          await mobileHabits.acceptRemote(userId, null, input.remove).catch(() => {});
         return null;
       }
       const before = 'id' in input ? await habitsService.detail(input.id) : null;
@@ -46,6 +65,7 @@ export function useHabitActions() {
         const saved = await habitsService.saveHabit(next);
         client.setQueryData(habitKeys.detail(userId, saved.id), saved);
         replaceCachedHabit(client, userId, saved, saved.id);
+        if (isMobileApp) await mobileHabits.acceptRemote(userId, saved, saved.id).catch(() => {});
         return saved;
       } catch (error) {
         replaceCachedHabit(client, userId, before, next.id);
@@ -118,7 +138,25 @@ export function useHabitActions() {
   const background = (promise: Promise<unknown>) => {
     void promise.catch(() => toast.error('Could not save the habit. Please try again.'));
   };
-  const toggleHabit: HabitStore['toggleHabit'] = (id, date, details) =>
+  const toggleHabit: HabitStore['toggleHabit'] = (id, date, details) => {
+    if (isMobileApp) {
+      background(
+        changeMobileHistory(userId, id, date, (previous) =>
+          details
+            ? {
+                completed: false,
+                ...(typeof previous === 'object' ? previous : {}),
+                ...Object.fromEntries(
+                  Object.entries(details).filter(([, value]) => value !== undefined),
+                ),
+              }
+            : previous
+              ? null
+              : { completed: true },
+        ),
+      );
+      return;
+    }
     background(
       historyChange(id, (habit) => {
         const history = { ...habit.history };
@@ -136,6 +174,7 @@ export function useHabitActions() {
         return history;
       }),
     );
+  };
   return {
     addHabit,
     updateHabit,
@@ -144,19 +183,30 @@ export function useHabitActions() {
       await mutation.mutateAsync({ remove: id });
     },
     completeHabit: async (id: string, date: string, notes: string) => {
+      if (isMobileApp) {
+        await changeMobileHistory(userId, id, date, (_previous, habit) =>
+          createHabitCompletion(habit, date, notes),
+        );
+        return;
+      }
       await historyChange(id, (habit) => ({
         ...habit.history,
         [date]: createHabitCompletion(habit, date, notes),
       }));
     },
-    removeCompletion: (id: string, date: string) =>
+    removeCompletion: (id: string, date: string) => {
+      if (isMobileApp) {
+        background(changeMobileHistory(userId, id, date, () => null));
+        return;
+      }
       background(
         historyChange(id, (habit) => {
           const history = { ...habit.history };
           delete history[date];
           return history;
         }),
-      ),
+      );
+    },
     reorderHabits: (habits: Habit[]) => {
       const positions = habits.map((habit) => habit.sortOrder ?? 0).sort((a, b) => a - b);
       background(

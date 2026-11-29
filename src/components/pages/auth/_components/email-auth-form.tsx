@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/form';
 import { authService } from '@/lib/supabase/auth';
 import { credentialsSchema } from '@/features/users/types/credentials';
+import { getSignInErrorMessage } from '@/features/users/services/sign-in-error';
 
 export function EmailAuthForm({ onSignedIn }: { onSignedIn: () => void }) {
   const form = useForm<z.infer<typeof credentialsSchema>>({
@@ -30,9 +31,9 @@ export function EmailAuthForm({ onSignedIn }: { onSignedIn: () => void }) {
       if (!session) throw new Error('Sign-in did not establish a session');
       form.reset();
       onSignedIn();
-    } catch {
+    } catch (error) {
       form.setError('root', {
-        message: 'Could not sign in. Check your email and password, then try again.',
+        message: getSignInErrorMessage(error),
       });
     }
   }

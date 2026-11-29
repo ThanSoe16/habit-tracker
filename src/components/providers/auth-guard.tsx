@@ -1,13 +1,23 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { LoaderCircle } from 'lucide-react';
 import { RouteSyncProvider } from './route-sync-provider';
 import { supabase } from '@/lib/supabase/client';
+import { isNativeApp } from '@/lib/native/runtime';
+import { MobileAuthGuard } from './mobile-auth-guard';
 
 export function AuthGuard({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  return isNativeApp ? (
+    <MobileAuthGuard>{children}</MobileAuthGuard>
+  ) : (
+    <BrowserAuthGuard>{children}</BrowserAuthGuard>
+  );
+}
+
+function BrowserAuthGuard({ children }: { children: React.ReactNode }) {
+  const pathname = useAppPathname();
   const router = useRouter();
   const [userId, setUserId] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);

@@ -1,7 +1,7 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { useEffect } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { LoaderCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNativeStatus } from '@/lib/native/status';
@@ -13,7 +13,7 @@ export function NativeAuthGuard({ children }: { children: React.ReactNode }) {
   const loading = useNativeStatus((state) => state.loading);
   const failed = useNativeStatus((state) => state.hydrationError);
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   useEffect(() => {
     if (!loading && !userId) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
   }, [loading, userId, router, pathname]);

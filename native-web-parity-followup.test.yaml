@@ -1,0 +1,64 @@
+fileType: momentic/test/v2
+id: delicate-wyoming-stomach-fades-well
+url: http://127.0.0.1:1421/login
+description: Recheck long forms and shared layouts after the native and website
+  parity fixes using synthetic mocked data.
+viewport:
+  width: 390
+  height: 844
+before:
+  - mock:
+      substring: .supabase.co
+      responseGenerator: |
+        const id = '00000000-0000-4000-8000-000000000099';
+        const url = new URL(mock.request.url);
+        const accept = mock.request.headers.get('accept') ?? '';
+        const profile = {
+          id: 'default_user', user_id: id, name: 'Parity test', theme: 'light',
+          joined_at: '2026-01-01T00:00:00Z', reminders_enabled: false,
+          appearance_settings: { reduceMotion: true },
+        };
+        const user = {
+          id, aud: 'authenticated', role: 'authenticated', email: 'parity@example.test',
+          app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z',
+        };
+        const data = url.pathname === '/auth/v1/user' ? user
+          : url.pathname === '/rest/v1/user_profiles' ? [profile]
+          : accept.includes('vnd.pgrst.object') ? null : [];
+        return new Response(JSON.stringify(data), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json', 'Content-Range': '*/0',
+            'Access-Control-Allow-Origin': '*', 'Access-Control-Expose-Headers': 'Content-Range',
+          },
+        });
+  - javascript:
+      environment: browser
+      code: |
+        const id = '00000000-0000-4000-8000-000000000099';
+        const user = {
+          id, aud: 'authenticated', role: 'authenticated', email: 'parity@example.test',
+          app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z',
+        };
+        const exp = Math.floor(Date.now() / 1000) + 86400;
+        const jwt = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' })) + '.'
+          + btoa(JSON.stringify({ sub: id, exp, role: 'authenticated' })) + '.test';
+        localStorage.setItem('sb-znuymeaxcxjsmrafvlht-auth-token', JSON.stringify({
+          access_token: jwt, refresh_token: 'synthetic-test-refresh-token',
+          expires_at: exp, expires_in: 86400, token_type: 'bearer', user,
+        }));
+steps:
+  - navigate: /budget-generals/reports/
+  - assert: Financial summary figures and detailed history or a legitimate empty state are loaded. No loading spinner or query error is shown.
+  - navigate: /managements/edit-personal-info/
+  - assert: Gender, date of birth, height and weight controls are visible without an application error.
+  - scrollDown: 600
+  - assert: The Edit Water Goal Intake section and its water-goal controls are visible without an application error.
+  - scrollDown: 600
+  - assert: Activity goal cards, activity level options and Save and Update Profile are visible without an application error.
+  - navigate: /digital-wellbeing/focus/
+  - assert: The focus form explains that no apps are available yet, links to Add an app limit, and disables starting until an app is selected. There is no loading or query error.
+  - navigate: /goals/
+  - assert: The Wishes page shows its empty state and create action. No healthy-sync banner shifts the page content while there are no pending changes or errors.
+  - navigate: /habits/today/
+  - assert: Today shows its calendar, All, Pending and Completed filters and a legitimate empty list. No healthy-sync banner is displayed while there are no pending changes or errors.

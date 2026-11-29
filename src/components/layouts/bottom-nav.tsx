@@ -1,7 +1,6 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
 import { useSyncExternalStore } from 'react';
 import { useUserStore } from '@/store/use-user-store';
@@ -58,7 +57,7 @@ function getServerReducedMotionSnapshot() {
 }
 
 export function BottomNav() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const reduceAppMotion = useUserStore((state) => state.appearanceSettings.reduceMotion);
   const reduceSystemMotion = useSyncExternalStore(
     subscribeToReducedMotion,
@@ -70,7 +69,7 @@ export function BottomNav() {
   const isHabitManagementRoute = pathname.startsWith('/managements') && !isWorkoutManagementRoute;
 
   return (
-    <div className="fixed bottom-4 left-0 right-0 z-40 pointer-events-none flex justify-center px-4">
+    <div data-bottom-nav className="fixed bottom-4 left-0 right-0 z-40 pointer-events-none flex justify-center px-4">
       <div className="pointer-events-auto bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-gray-100 dark:border-zinc-800 shadow-2xl shadow-blue-900/15 dark:shadow-black/80 rounded-full px-3 py-2 flex items-center justify-between gap-1 max-w-[340px] w-full transition-colors duration-300">
         {NAV_ITEMS.map((item) => {
           let isActive = false;

@@ -1,6 +1,6 @@
 'use client';
-
-import { usePathname, useRouter } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
+import { useRouter } from 'next/navigation';
 import { Clock3, Flag, Home, ListChecks, Moon, Plus, Settings, Sun } from 'lucide-react';
 import {
   Sidebar,
@@ -22,7 +22,7 @@ import { cn } from '@/utils/cn';
 export function GoalsAppSidebar() {
   const { name, avatarEmoji, theme, setTheme } = useUserStore();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { setOpenMobile } = useSidebar();
 
   const menuSections = [

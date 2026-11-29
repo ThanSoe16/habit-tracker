@@ -1,5 +1,5 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import {
   Calendar,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface SidebarDrawerModalProps {
   isOpen: boolean;
@@ -28,7 +28,7 @@ interface SidebarDrawerModalProps {
 export function SidebarDrawerModal({ isOpen, onClose, onSelectViewMode }: SidebarDrawerModalProps) {
   const { name, avatarEmoji } = useUserStore();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
 
@@ -237,7 +237,7 @@ export function SidebarDrawerModal({ isOpen, onClose, onSelectViewMode }: Sideba
           {/* Footer App Info */}
           <div className="p-4 border-t border-gray-100 dark:border-zinc-800">
             <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-              Grit Habit Tracker v1.0
+              Grit Habit Tracker v2.0.2
             </p>
           </div>
         </div>

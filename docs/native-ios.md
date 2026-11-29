@@ -1,8 +1,14 @@
-# Native iOS Goals App
+# Native Tauri app
 
-The first native app includes Goals, settings, history, and email/password sign-in.
-It reuses the existing goal screens and Supabase services. Other app features remain
-in the web app and have not been migrated to SQLite.
+For the new Capacitor iOS/Android foundation, use [mobile-capacitor.md](./mobile-capacitor.md)
+and the `mobile:*` scripts. This document describes the preserved Tauri target. Keep it for
+desktop and retain the legacy mobile workflow until the Capacitor device checklist passes.
+
+The Tauri build now includes all website pages, layouts, forms and navigation through
+generated bridges in `native/desktop/app`. `native/app` is the retained legacy Goals
+entry point and is no longer used by `dev:native` or `build:native`. Goals retain their
+account-specific SQLite snapshots and outbox. Other modules use their established
+client-side cloud services. See [native-web-parity.md](./native-web-parity.md).
 
 ## Development
 
@@ -32,8 +38,8 @@ pnpm build:native
 ```
 
 The browser preview opens at `http://localhost:1420`. It uses localStorage to
-preview the same manual sync flow. Installed Tauri apps use native SQLite through
-the SQL plugin. The native build outputs bundled static screens to `native/out`;
+preview the same account and sync flow. Installed Tauri apps use native SQLite through
+the SQL plugin. The native build outputs bundled static screens to `native/desktop/out`;
 it does not register a service worker or require the hosted Next server to open.
 
 The normal `pnpm dev` and `pnpm build` commands still build the web app.
@@ -75,13 +81,14 @@ and deletions, including after a restart. No auth credentials are stored in this
 SQLite table. Unassigned web-app storage is not automatically imported.
 
 The Sync button verifies the session, uploads pending changes, then downloads a
-complete cloud snapshot. App launch, reconnecting, and edits do not start cloud
-sync. Device writes finish before sync begins. Failed writes stay pending, and
+complete cloud snapshot. Goals also sync after hydration, reconnecting, foreground
+refresh and edits while connected, matching the mobile lifecycle. Device writes finish
+before sync begins. Failed writes stay pending, and
 failed device saves display a separate retry control. Avoid closing the app while
 the device-save indicator is still pending.
 
 Pending local changes take priority over cloud changes to the same goal when Sync
-is pressed. Goals unchanged locally take the cloud version. Settings use the same
+runs. Goals unchanged locally take the cloud version. Settings use the same
 policy; savings and sub-ideas are part of their parent goal. This is suitable for
 one main editing device, but does not merge concurrent edits within one goal across
 devices. New edits and deletions made while a sync is running remain pending for
@@ -109,7 +116,7 @@ Native tests exercise SQLite schema integrity, account isolation, persistence an
 retry behavior, failure recovery, and edits during sync. They use synthetic records
 and mocked cloud services; they do not prove hosted RLS or iOS plugin behavior.
 On an iOS simulator/device, verify sign-in, a first Sync, airplane-mode edits,
-force-close/reopen, reconnecting without automatic sync, and a button-triggered
+force-close/reopen, reconnecting with automatic sync, and a button-triggered
 upload/download against a disposable Supabase account.
 
 References: [Tauri Next.js setup](https://v2.tauri.app/start/frontend/nextjs/),

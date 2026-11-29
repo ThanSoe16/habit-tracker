@@ -6,6 +6,8 @@ import { Field, FieldDescription, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useUserStore } from '@/store/use-user-store';
 import { SettingsSwitch } from './settings-controls';
+import { isMobileApp } from '@/lib/native/runtime';
+import { MobileReminderSettings } from '@/components/pages/mobile/mobile-reminder-settings';
 
 export function NotificationPreferences({ scope }: { scope: 'habit' | 'mood' }) {
   const store = useUserStore();
@@ -30,7 +32,11 @@ export function NotificationPreferences({ scope }: { scope: 'habit' | 'mood' }) 
     <>
       <SettingsSwitch
         label={scope === 'habit' ? 'Daily habit reminder' : 'Daily mood check-in'}
-        description="Reminders use your device’s local time while the app is open. Browser notification permission is required."
+        description={
+          isMobileApp
+            ? 'Scheduled on this device in local time. Allow notifications in Reminder setup.'
+            : 'Reminders use your device’s local time while the app is open. Browser notification permission is required.'
+        }
         checked={enabled}
         onCheckedChange={setEnabled}
       />
@@ -49,21 +55,27 @@ export function NotificationPreferences({ scope }: { scope: 'habit' | 'mood' }) 
           />
         </Field>
       )}
-      <FieldDescription>
-        Browser notifications:{' '}
-        {permission === 'granted'
-          ? 'allowed'
-          : permission === 'denied'
-            ? 'blocked — enable them in your browser’s site settings'
-            : permission === 'unsupported'
-              ? 'unavailable on this browser'
-              : 'permission needed'}
-        .
-      </FieldDescription>
-      {permission === 'default' && (
-        <Button variant="outline" onClick={() => void requestPermission()}>
-          Allow notifications
-        </Button>
+      {isMobileApp ? (
+        <MobileReminderSettings />
+      ) : (
+        <>
+          <FieldDescription>
+            Browser notifications:{' '}
+            {permission === 'granted'
+              ? 'allowed'
+              : permission === 'denied'
+                ? 'blocked — enable them in your browser’s site settings'
+                : permission === 'unsupported'
+                  ? 'unavailable on this browser'
+                  : 'permission needed'}
+            .
+          </FieldDescription>
+          {permission === 'default' && (
+            <Button variant="outline" onClick={() => void requestPermission()}>
+              Allow notifications
+            </Button>
+          )}
+        </>
       )}
     </>
   );

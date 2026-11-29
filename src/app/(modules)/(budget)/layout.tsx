@@ -1,15 +1,14 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import React from 'react';
 import { SettingsPageHeader } from '@/components/shared/settings/settings-page-header';
-import { usePathname } from 'next/navigation';
 import { cn } from '@/utils/cn';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { BudgetAppSidebar } from '@/components/pages/(budget)/_components/budget-sidebar';
 import { Wallet } from 'lucide-react';
 
 export default function BudgetLayout({ children }: { children: React.ReactNode }) {
-  const isSettings = usePathname().endsWith('/settings');
+  const isSettings = useAppPathname().endsWith('/settings');
   return (
     <SidebarProvider defaultOpen={false}>
       <div className="flex min-h-screen w-full bg-background text-foreground">

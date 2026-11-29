@@ -1,7 +1,9 @@
 import { supabase } from '@/lib/supabase/client';
+import { isNativeApp } from '@/lib/native/runtime';
 
 /** Detach the shared browser before ending the session that owns its subscription. */
 export async function disconnectBrowserPush() {
+  if (isNativeApp) return;
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
   const registration = await navigator.serviceWorker.getRegistration();
   const subscription = await registration?.pushManager?.getSubscription();

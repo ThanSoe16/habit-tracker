@@ -1,8 +1,7 @@
 'use client';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { useSettingsRouter } from '@/features/settings/use-unsaved-changes';
-
 import { Moon, ShieldCheck, Sun } from 'lucide-react';
-import { usePathname } from 'next/navigation';
 import {
   Sidebar,
   SidebarContent,
@@ -22,7 +21,7 @@ import { LogoutButton } from '@/components/shared/buttons/logout-button';
 import { cn } from '@/utils/cn';
 
 export function WellbeingSidebar() {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const router = useSettingsRouter();
   const { setOpenMobile } = useSidebar();
   const { name, avatarEmoji, theme, setTheme } = useUserStore();

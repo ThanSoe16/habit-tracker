@@ -1,5 +1,5 @@
 'use client';
-
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import * as React from 'react';
 import {
   Sidebar,
@@ -31,7 +31,7 @@ import {
 import { LogoutButton } from '@/components/shared/buttons/logout-button';
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 export type MoodTab = 'today' | 'history';
 
@@ -42,7 +42,7 @@ interface MoodSidebarProps {
 export function MoodAppSidebar({ onSelectTab }: MoodSidebarProps) {
   const { name, avatarEmoji, theme, setTheme } = useUserStore();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { setOpenMobile } = useShadcnSidebar();
 
   const isTodayActive = pathname === '/mood/today' || pathname === '/mood' || pathname === '/';

@@ -15,3 +15,15 @@ approval_mode = "approve"
 [mcp_servers.momentic.tools.momentic_module_get]
 approval_mode = "approve"
 
+[mcp_servers.momentic.tools.momentic_search_docs]
+approval_mode = "approve"
+
+[mcp_servers.momentic.tools.momentic_session_start]
+approval_mode = "approve"
+
+[mcp_servers.momentic.tools.momentic_preview_step]
+approval_mode = "approve"
+
+[mcp_servers.momentic.tools.momentic_preview_steps]
+approval_mode = "approve"
+
