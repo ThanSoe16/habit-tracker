@@ -1,5 +1,14 @@
 import { contactSchema, type ContactValues } from '../types';
 
+export class ContactRequestError extends Error {
+  readonly status: number | undefined;
+  constructor(message: string, status?: number) {
+    super(message);
+    this.name = 'ContactRequestError';
+    this.status = status;
+  }
+}
+
 export async function sendContactMessage(values: ContactValues): Promise<void> {
   const body = contactSchema.parse(values);
   let response: Response;
@@ -10,7 +19,7 @@ export async function sendContactMessage(values: ContactValues): Promise<void> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new Error(
+    throw new ContactRequestError(
       'We couldn’t confirm sending. Your message is still here. Please check your connection.',
     );
   }
@@ -26,6 +35,6 @@ export async function sendContactMessage(values: ContactValues): Promise<void> {
       result && typeof result === 'object' && 'error' in result && typeof result.error === 'string'
         ? result.error
         : 'We couldn’t confirm sending. Your message is still here. Please try again or email us directly.';
-    throw new Error(message);
+    throw new ContactRequestError(message, response.status);
   }
 }

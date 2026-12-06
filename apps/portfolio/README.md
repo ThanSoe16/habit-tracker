@@ -12,6 +12,20 @@ pnpm --filter @habit-tracker/portfolio lint
 pnpm --filter @habit-tracker/portfolio typecheck
 ```
 
+The site supports **English** (`/en`, `/en/guide`) and **Myanmar** (`/my`, `/my/guide`).
+The header language selector keeps the current page, query parameters, and section
+anchor, and remembers the choice for one year using the `portfolio-locale` cookie.
+Existing `/` and `/guide` bookmarks redirect to that choice, defaulting to English.
+The Habit Tracker app and its screenshots retain their original language.
+
+Translations live in `src/lib/i18n/messages/en.json` and `my.json`. Message keys and
+`{placeholder}` names must match between languages. UI labels, module descriptions,
+guide instructions, demo content, contact feedback, and SEO metadata use these files.
+Locale routes render on the server with the matching HTML language and canonical /
+alternate-language links. Contact topic values remain stable for SMTP and archiving.
+Run `pnpm --filter @habit-tracker/portfolio test:localization` to check message
+coverage, link handling, translated content, contact validation, and metadata.
+
 The development site is served on port 3002. The app link and product description
 live in `src/lib/site-config.ts`. The preview uses sample data held in React state;
 it does not connect to Habit Tracker's accounts or database.
@@ -79,8 +93,8 @@ financial, account, or personal details.
 
 The five main modules match Habit Tracker's bottom navigation: Habits (Home),
 Workout, Mood Stat, Budget, and Goals. Their features, anchors, and app destinations
-are defined in `src/lib/product-modules.ts`.
-That file also owns the feature descriptions and photo metadata. Step-by-step module
+are defined in `src/lib/product-modules.ts`, with translated copy in the message files.
+That file also connects the feature descriptions and photo metadata to translations. Step-by-step module
 instructions are in `src/lib/user-guide.ts`. The guide includes getting started, all five
 modules, saving/sync guidance, and Budget backup precautions. Its page has a contents
 navigation and links directly to the corresponding live module. Header and footer

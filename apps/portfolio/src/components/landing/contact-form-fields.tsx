@@ -1,7 +1,16 @@
+import { getTranslator, type Locale } from '@/lib/i18n';
+import { getContactTopic } from '@/lib/i18n/contact';
 import type { UseFormReturn } from 'react-hook-form';
 import { contactTopics, type ContactValues } from '@/features/contact/types';
 
-export function ContactFormFields({ form }: { form: UseFormReturn<ContactValues> }) {
+export function ContactFormFields({
+  form,
+  locale,
+}: {
+  form: UseFormReturn<ContactValues>;
+  locale: Locale;
+}) {
+  const t = getTranslator(locale);
   const {
     register,
     formState: { errors },
@@ -10,12 +19,12 @@ export function ContactFormFields({ form }: { form: UseFormReturn<ContactValues>
   return (
     <>
       <div className="contact-honeypot" aria-hidden="true">
-        <label htmlFor="contact-website">Leave this field empty</label>
+        <label htmlFor="contact-website">{t('contact-form-fields.leaveThisFieldEmpty')}</label>
         <input id="contact-website" tabIndex={-1} autoComplete="off" {...register('website')} />
       </div>
       <div className="contact-field-row">
         <div className="contact-field">
-          <label htmlFor="contact-name">Your name</label>
+          <label htmlFor="contact-name">{t('contact-form-fields.yourName')}</label>
           <input
             id="contact-name"
             required
@@ -32,7 +41,7 @@ export function ContactFormFields({ form }: { form: UseFormReturn<ContactValues>
           )}
         </div>
         <div className="contact-field">
-          <label htmlFor="contact-email">Email address</label>
+          <label htmlFor="contact-email">{t('contact-form-fields.emailAddress')}</label>
           <input
             id="contact-email"
             required
@@ -51,27 +60,29 @@ export function ContactFormFields({ form }: { form: UseFormReturn<ContactValues>
         </div>
       </div>
       <div className="contact-field">
-        <label htmlFor="contact-topic">What’s on your mind?</label>
+        <label htmlFor="contact-topic">{t('contact-form-fields.whatSOnYourMind')}</label>
         <select id="contact-topic" {...register('topic')}>
           {contactTopics.map((topic) => (
-            <option key={topic}>{topic}</option>
+            <option key={topic} value={topic}>
+              {getContactTopic(locale, topic)}
+            </option>
           ))}
         </select>
       </div>
       <div className="contact-field">
-        <label htmlFor="contact-message">Your message</label>
+        <label htmlFor="contact-message">{t('contact-form-fields.yourMessage')}</label>
         <textarea
           id="contact-message"
           required
           rows={5}
           maxLength={3000}
-          placeholder="How can we help?"
+          placeholder={t('contact-form-fields.howCanWeHelp')}
           aria-invalid={!!errors.message}
           aria-describedby={`contact-message-hint${errors.message ? ' contact-message-error' : ''}`}
           {...register('message')}
         />
         <p id="contact-message-hint" className="contact-field-hint">
-          Please leave out passwords, account balances, and other private financial details.
+          {t('contact-form-fields.pleaseLeaveOutPasswordsAccountBalancesAndOtherPrivate')}
         </p>
         {errors.message && (
           <p id="contact-message-error" className="contact-field-error">

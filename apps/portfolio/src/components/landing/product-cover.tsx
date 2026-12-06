@@ -1,12 +1,15 @@
+import { getTranslator, type Locale } from '@/lib/i18n';
 import Image from 'next/image';
 
-export function ProductCover() {
+export function ProductCover({ locale }: { locale: Locale }) {
+  const t = getTranslator(locale);
+
   return (
     <figure className="product-cover">
       <div className="cover-art">
         <Image
           src="/brand/cover.webp"
-          alt="Habit Tracker cover artwork with its colorful logo, a progress checklist, workout weights, a water bottle, and an alarm clock."
+          alt={t('product-cover.habitTrackerCoverArtworkWithItsColorfulLogoA')}
           width={1536}
           height={1024}
           sizes="(max-width: 900px) 90vw, 560px"
@@ -16,8 +19,8 @@ export function ProductCover() {
       <figcaption>
         <Image src="/brand/habit-tracker-icon.webp" alt="" width={42} height={42} />
         <span>
-          <strong>Five modules. One everyday companion.</strong>
-          <small>A little progress, in every part of your day.</small>
+          <strong>{t('product-cover.fiveModulesOneEverydayCompanion')}</strong>
+          <small>{t('product-cover.aLittleProgressInEveryPartOfYourDay')}</small>
         </span>
       </figcaption>
     </figure>

@@ -8,7 +8,8 @@
     "start": "next start --port 3002",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
-    "test:contact": "node --import ./tests/register-typescript.mjs --test tests/contact.test.mjs tests/archive.test.mjs"
+    "test:contact": "node --import ./tests/register-typescript.mjs --test tests/contact.test.mjs tests/archive.test.mjs",
+    "test:localization": "node --import ./tests/register-typescript.mjs --test tests/localization.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
