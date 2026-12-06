@@ -1,45 +1,44 @@
+import { getTranslator, type Locale } from '@/lib/i18n';
 import { Camera, ChartNoAxesCombined, Focus, Palette } from 'lucide-react';
 
-const features = [
-  {
-    icon: Focus,
-    title: 'Make room to focus.',
-    description:
-      'Set up focus sessions, explore digital wellbeing challenges, and plan a more intentional bedtime routine.',
-    detail: 'Focus sessions · Challenges · Bedtime',
-  },
-  {
-    icon: Camera,
-    title: 'Keep the moments, too.',
-    description:
-      'Bring photos, videos, and voice recordings together in your media library. Some progress is worth remembering.',
-    detail: 'Photos · Videos · Voice',
-  },
-  {
-    icon: ChartNoAxesCombined,
-    title: 'Look back. Learn. Keep going.',
-    description:
-      'Step beyond today with weekly views, habit history, and reports that help you reflect on your routines.',
-    detail: 'Weekly views · History · Reports',
-  },
-  {
-    icon: Palette,
-    title: 'A space that feels like you.',
-    description:
-      'Choose light or dark mode, pick your accent color, and adjust interface density and motion to your liking.',
-    detail: 'Themes · Accent colors · Appearance',
-  },
-];
+export function FeatureCatalog({ locale }: { locale: Locale }) {
+  const t = getTranslator(locale);
+  const features = [
+    {
+      icon: Focus,
+      title: t('feature-catalog.makeRoomToFocus'),
+      description: t('feature-catalog.setUpFocusSessionsExploreDigitalWellbeingChallengesAnd'),
+      detail: t('feature-catalog.focusSessionsChallengesBedtime'),
+    },
+    {
+      icon: Camera,
+      title: t('feature-catalog.keepTheMomentsToo'),
+      description: t('feature-catalog.bringPhotosVideosAndVoiceRecordingsTogetherInYour'),
+      detail: t('feature-catalog.photosVideosVoice'),
+    },
+    {
+      icon: ChartNoAxesCombined,
+      title: t('feature-catalog.lookBackLearnKeepGoing'),
+      description: t('feature-catalog.stepBeyondTodayWithWeeklyViewsHabitHistoryAnd'),
+      detail: t('feature-catalog.weeklyViewsHistoryReports'),
+    },
+    {
+      icon: Palette,
+      title: t('feature-catalog.aSpaceThatFeelsLikeYou'),
+      description: t('feature-catalog.chooseLightOrDarkModePickYourAccentColor'),
+      detail: t('feature-catalog.themesAccentColorsAppearance'),
+    },
+  ];
 
-export function FeatureCatalog() {
   return (
     <div className="feature-catalog" aria-labelledby="catalog-title">
       <div className="catalog-intro">
-        <p className="eyebrow">THE LITTLE EXTRAS THAT BRING IT TOGETHER</p>
+        <p className="eyebrow">{t('feature-catalog.theLittleExtrasThatBringItTogether')}</p>
         <h3 id="catalog-title">
-          More support for <em>your everyday.</em>
+          {t('feature-catalog.moreSupportFor')}
+          <em>{t('feature-catalog.yourEveryday')}</em>
         </h3>
-        <p>There’s space for the rest of your everyday, too.</p>
+        <p>{t('feature-catalog.thereSSpaceForTheRestOfYourEveryday')}</p>
       </div>
       <div className="catalog-grid">
         {features.map(({ icon: Icon, title, description, detail }) => (

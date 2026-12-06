@@ -2622,3 +2622,116 @@ h2 em {
     bottom: 7px;
   }
 }
+
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  color: var(--green);
+}
+.language-switcher select {
+  max-width: 96px;
+  padding: 8px 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.language-switcher select:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+html:lang(my) * {
+  letter-spacing: normal;
+}
+html:lang(my) body {
+  font-family: var(--font-myanmar), var(--font-sans), sans-serif;
+  line-height: 1.9;
+}
+html:lang(my) h1,
+html:lang(my) h2,
+html:lang(my) h3,
+html:lang(my) em,
+html:lang(my) .eyebrow {
+  letter-spacing: normal;
+  line-height: 1.65;
+}
+html:lang(my) em {
+  font-family: inherit;
+  font-style: normal;
+}
+/* Myanmar phrases need a smaller display scale than the short English headlines. */
+html:lang(my) .hero h1,
+html:lang(my) .guide-hero h1 {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.6;
+}
+html:lang(my) h1 em,
+html:lang(my) h2 em {
+  font-size: 1em;
+  line-height: inherit;
+}
+html:lang(my) h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+  line-height: 1.6;
+}
+html:lang(my) .catalog-intro h3,
+html:lang(my) .module-headline {
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.7;
+}
+html:lang(my) .module-headline {
+  font-family: inherit;
+}
+html:lang(my) .hero-description,
+html:lang(my) .guide-hero > p:last-child {
+  font-size: 1rem;
+}
+html:lang(my) .hero-actions {
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+.language-switcher option:lang(my) {
+  font-family: var(--font-myanmar), sans-serif;
+}
+@media (min-width: 1281px) {
+  .header-inner {
+    gap: 18px;
+  }
+  .desktop-navigation {
+    gap: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .language-switcher > svg {
+    display: none;
+  }
+  .brand {
+    font-size: 1.0625rem;
+    gap: 5px;
+  }
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (min-width: 1051px) and (max-width: 1280px) {
+  .desktop-navigation,
+  .header-cta {
+    display: none;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  .mobile-navigation {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 18px;
+    gap: 8px;
+  }
+}

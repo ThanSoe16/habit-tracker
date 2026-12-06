@@ -1,12 +1,16 @@
+import { getTranslator, localizedPath, type Locale } from '@/lib/i18n';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight, BookOpen, Check, Expand } from 'lucide-react';
-import { productModules } from '@/lib/product-modules';
+import { getProductModules } from '@/lib/product-modules';
 import { siteConfig } from '@/lib/site-config';
 import { FeatureCatalog } from './feature-catalog';
 import './feature-stories.css';
 
-export function FeatureStories() {
+export function FeatureStories({ locale }: { locale: Locale }) {
+  const t = getTranslator(locale);
+  const productModules = getProductModules(locale);
+
   return (
     <section
       className="section-shell features-section"
@@ -15,17 +19,14 @@ export function FeatureStories() {
     >
       <div className="section-intro">
         <div>
-          <p className="eyebrow">FIVE MODULES. BUILT AROUND YOUR EVERYDAY.</p>
+          <p className="eyebrow">{t('feature-stories.fiveModulesBuiltAroundYourEveryday')}</p>
           <h2 id="features-title">
-            A little more balance.
+            {t('feature-stories.aLittleMoreBalance')}
             <br />
-            <em>In every part of life.</em>
+            <em>{t('feature-stories.inEveryPartOfLife')}</em>
           </h2>
         </div>
-        <p>
-          Habits, Workout, Mood Stat, Budget, and Goals. Five connected spaces to help you make
-          steady progress in your own way.
-        </p>
+        <p>{t('feature-stories.habitsWorkoutMoodStatBudgetAndGoalsFiveConnected')}</p>
       </div>
       <div className="module-showcases">
         {productModules.map((module, index) => (
@@ -38,7 +39,9 @@ export function FeatureStories() {
               <div className="module-topline">
                 <Image src={module.icon} alt="" width={64} height={64} />
                 <div>
-                  <span className="module-number">MODULE 0{index + 1}</span>
+                  <span className="module-number">
+                    {t('common.moduleNumber', { number: String(index + 1).padStart(2, '0') })}
+                  </span>
                   <h3>{module.name}</h3>
                 </div>
               </div>
@@ -57,11 +60,15 @@ export function FeatureStories() {
               </ul>
               <div className="module-story-actions">
                 <a className="text-button" href={new URL(module.path, siteConfig.appUrl).href}>
-                  Explore {module.name}
+                  {t('common.exploreModule', { name: module.name })}
                   <ArrowUpRight size={18} />
                 </a>
-                <Link className="module-guide-link" href={`/guide#guide-${module.id}`}>
-                  <BookOpen size={16} /> Read the guide
+                <Link
+                  className="module-guide-link"
+                  href={localizedPath(locale, `/guide#guide-${module.id}`)}
+                >
+                  <BookOpen size={16} />
+                  {t('feature-stories.readTheGuide')}
                 </Link>
               </div>
             </div>
@@ -71,7 +78,7 @@ export function FeatureStories() {
                 href={module.photo.src}
                 target="_blank"
                 rel="noreferrer noopener"
-                aria-label={`View full ${module.name} photo (opens in a new tab)`}
+                aria-label={t('common.viewPhoto', { name: module.name })}
               >
                 <Image
                   src={module.photo.src}
@@ -81,7 +88,8 @@ export function FeatureStories() {
                   sizes="(max-width: 650px) 80vw, (max-width: 1000px) 40vw, 340px"
                 />
                 <span className="photo-expand">
-                  <Expand size={14} /> View photo
+                  <Expand size={14} />
+                  {t('feature-stories.viewPhoto')}
                 </span>
               </a>
               <figcaption>{module.photo.caption}</figcaption>
@@ -89,7 +97,7 @@ export function FeatureStories() {
           </article>
         ))}
       </div>
-      <FeatureCatalog />
+      <FeatureCatalog locale={locale} />
     </section>
   );
 }
