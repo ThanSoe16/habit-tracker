@@ -1,4 +1,4 @@
-This pnpm workspace contains Habit Tracker and an independent portfolio starter.
+This pnpm workspace contains Habit Tracker and its independent promotional website.
 All applications live under `apps/`, with reusable packages under `packages/`.
 
 ## Workspace layout
@@ -20,8 +20,8 @@ All applications live under `apps/`, with reusable packages under `packages/`.
 ```
 
 Each app declares its own dependencies and owns its environment files. The
-portfolio uses no Habit Tracker credentials or application data. Its content is a
-starter showcasing the existing project; personalize it before publishing.
+portfolio uses no Habit Tracker credentials or application data. It promotes the
+product with feature highlights and an interactive preview using sample data.
 
 Project coding rules start in [AGENTS.md](AGENTS.md). The supplied reference examples
 are in [docs/agent-examples](docs/agent-examples/README.md); see the
@@ -52,7 +52,12 @@ pnpm build:portfolio
 pnpm start:portfolio    # Serve the production build on port 3002
 ```
 
-Portfolio pages live in `apps/portfolio/src/app/`. Its independent checks are:
+Portfolio pages live in `apps/portfolio/src/app/`. The live app link is configured in
+`apps/portfolio/src/lib/site-config.ts`. On Vercel, `NEXT_PUBLIC_SITE_URL` can set the
+promotional site’s canonical origin for social sharing; Vercel domains are detected
+automatically. The demo only changes sample data in the page and resets on refresh.
+
+Its independent checks are:
 
 ```bash
 pnpm --filter @habit-tracker/portfolio lint

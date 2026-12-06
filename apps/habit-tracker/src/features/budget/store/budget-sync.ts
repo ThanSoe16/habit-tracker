@@ -127,6 +127,8 @@ export function createBudgetSyncScheduler(
   let pending: Delta | undefined;
   const queue: Delta[] = [];
   let running = false;
+  let inFlight: Promise<void> | undefined;
+  let syncError: Error | undefined;
   let failed = false;
   let revision = 0;
   let generation = 0;
@@ -138,13 +140,16 @@ export function createBudgetSyncScheduler(
     pending = undefined;
     queue.length = 0;
     running = false;
+    inFlight = undefined;
+    syncError = undefined;
     failed = false;
   });
-  const flush = async () => {
+  const run = async () => {
     const currentGeneration = generation;
     if (running) return;
     running = true;
     failed = false;
+    syncError = undefined;
     reportSettingsSync('budget', 'saving', retry);
     while (queue.length) {
       try {
@@ -155,6 +160,7 @@ export function createBudgetSyncScheduler(
         if (currentGeneration !== generation) return;
         running = false;
         failed = true;
+        syncError = error instanceof Error ? error : new Error('Unable to sync budget changes.');
         reportSettingsSync(
           'budget',
           'error',
@@ -171,10 +177,36 @@ export function createBudgetSyncScheduler(
         window.dispatchEvent(new CustomEvent('server-data-change', { detail: 'budget' }));
     }
   };
+  function flush() {
+    if (inFlight) return inFlight;
+    const task = run();
+    inFlight = task;
+    void task.then(() => {
+      if (inFlight === task) inFlight = undefined;
+    });
+    return task;
+  }
+  function enqueuePending() {
+    if (timer) clearTimeout(timer);
+    timer = undefined;
+    if (pending) queue.push(pending);
+    pending = undefined;
+  }
   function retry() {
+    enqueuePending();
     void flush();
   }
   return {
+    /** Resolve only after the actual writes finish, including an in-flight batch. */
+    async flushNow() {
+      const currentGeneration = generation;
+      do {
+        enqueuePending();
+        await flush();
+        if (currentGeneration !== generation) throw new Error('Your session changed.');
+        if (syncError) throw syncError;
+      } while (pending || queue.length);
+    },
     get hasPending() {
       return running || !!pending || queue.length > 0;
     },
@@ -193,9 +225,7 @@ export function createBudgetSyncScheduler(
       if (!failed) reportSettingsSync('budget', 'saving', retry);
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        if (pending) queue.push(pending);
-        pending = undefined;
-        timer = undefined;
+        enqueuePending();
         if (!failed) void flush();
       }, delayMs);
     },
