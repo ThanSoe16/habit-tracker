@@ -1,4 +1,5 @@
-This pnpm workspace contains Habit Tracker and its independent promotional website.
+This pnpm workspace contains Habit Tracker, its independent promotional website,
+and a separate admin portal.
 All applications live under `apps/`, with reusable packages under `packages/`.
 
 ## Workspace layout
@@ -12,8 +13,9 @@ All applications live under `apps/`, with reusable packages under `packages/`.
 │   │   ├── android/, ios/, src-tauri/
 │   │   ├── supabase/, tests/, e2e/, scripts/, docs/
 │   │   └── package.json, .env.local, app configuration
-│   └── portfolio/     Independent Next.js app (@habit-tracker/portfolio)
-├── packages/          Future shared packages
+│   ├── portfolio/     Independent Next.js app (@habit-tracker/portfolio)
+│   └── admin/         Admin portal (@habit-tracker/admin, port 3003)
+├── packages/          Shared packages, including generated database types
 ├── package.json       Workspace command shortcuts
 ├── pnpm-workspace.yaml
 └── pnpm-lock.yaml     One lockfile for the whole workspace
@@ -79,8 +81,13 @@ Do not create app-specific lockfiles or import code directly from another
 app's source. Extract a shared package only when it is needed by multiple apps; see
 [shared package conventions](packages/README.md).
 
-Support and admin apps are not implemented yet. An admin console needs an explicit
-authorization design before it can access protected data.
+The admin portal is implemented in `apps/admin`. Run `pnpm dev:admin` for
+http://localhost:3003 or `pnpm build:admin` for a production build. See its
+[setup and backend rollout guide](apps/admin/README.md) for public environment
+configuration, administrator membership, account CRUD/blocking, audit logs, and
+portfolio contact-message archiving. Deploy it as a separate Vercel project rooted
+at `apps/admin`. Backend migrations and Edge Functions are prepared locally;
+configure and deploy them before using real accounts. A support app is not implemented.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

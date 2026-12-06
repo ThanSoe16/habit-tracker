@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { contactSchema, type ContactValues } from '../types';
 import { siteConfig } from '@/lib/site-config';
+import { createContactArchive, deliverWithArchive } from './archive';
 
 const smtpSchema = z.object({
   host: z.string().trim().min(1),
@@ -49,20 +50,26 @@ export async function deliverContactMessage(values: ContactValues): Promise<void
   const message = contactSchema.parse(values);
   const config = getSmtpConfiguration(process.env);
   const transport = nodemailer.createTransport(config.transport);
-  const result = await transport.sendMail({
-    from: config.from,
-    to: siteConfig.contactEmail,
-    replyTo: { name: message.name, address: message.email },
-    subject: `Habit Tracker — ${message.topic}`,
-    text: `Name: ${message.name}\nEmail: ${message.email}\nTopic: ${message.topic}\n\n${message.message}`,
-    disableFileAccess: true,
-    disableUrlAccess: true,
-  });
-  if (
-    !result.accepted.some(
-      (address) => String(address).toLowerCase() === siteConfig.contactEmail.toLowerCase(),
-    )
-  ) {
-    throw new Error('The SMTP server did not accept the recipient.');
-  }
+  await deliverWithArchive(
+    message,
+    async () => {
+      const result = await transport.sendMail({
+        from: config.from,
+        to: siteConfig.contactEmail,
+        replyTo: { name: message.name, address: message.email },
+        subject: `Habit Tracker — ${message.topic}`,
+        text: `Name: ${message.name}\nEmail: ${message.email}\nTopic: ${message.topic}\n\n${message.message}`,
+        disableFileAccess: true,
+        disableUrlAccess: true,
+      });
+      if (
+        !result.accepted.some(
+          (address) => String(address).toLowerCase() === siteConfig.contactEmail.toLowerCase(),
+        )
+      ) {
+        throw new Error('The SMTP server did not accept the recipient.');
+      }
+    },
+    createContactArchive(process.env),
+  );
 }

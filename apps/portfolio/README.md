@@ -38,8 +38,18 @@ configuration returns an unavailable error; it never pretends a message was sent
 The endpoint checks same-origin JSON requests, limits payload size, uses a honeypot,
 and caps attempts per running server instance (5 per address / 50 total per 10 minutes).
 These counters reset on restarts and are not shared between serverless instances;
-use the hosting firewall for a shared production rate limit. Messages and credentials
-are not logged or saved in a database, and sending is not retried automatically.
+use the hosting firewall for a shared production rate limit. Credentials are not
+logged. Sending is not retried automatically. Messages use SMTP-only delivery by
+default; optional admin contact archiving is described below.
+
+To archive new inquiries for the admin portal, configure the server-only
+`CONTACT_ARCHIVE_URL` and `CONTACT_ARCHIVE_SECRET` variables after deploying the
+archive backend. See [admin setup](../admin/README.md#portfolio-contact-history).
+Archiving stores contact details, message bodies, and SMTP status in the intended
+backend. No Habit Tracker environment files or Supabase credentials are copied
+into this app. Historical email is not imported. If initial archiving fails, mail
+is not sent; a failed status update after SMTP acceptance leaves an entry for
+review without asking the visitor to send another email.
 
 Run `pnpm --filter @habit-tracker/portfolio test:contact` for validation, request,
 rate-limit, SMTP configuration, and mocked delivery tests. These tests send no email.

@@ -58,7 +58,8 @@ function MessageForm() {
         <ContactFormFields form={form} />
         <p className="contact-privacy-note">
           Your name, email, and message will be emailed to {siteConfig.contactEmail} so we can
-          reply.
+          reply. We may also store your inquiry in our private admin portal to manage your
+          request.
         </p>
         {error && (
           <p className="contact-form-error" role="alert">

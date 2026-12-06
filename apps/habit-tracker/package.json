@@ -34,6 +34,7 @@
     "ios:build": "tauri ios build",
     "test:native": "node --import ./tests/register-typescript.mjs --test tests/native-goals.test.mjs tests/native-launcher.test.mjs tests/native-routes.test.mjs",
     "test:data-access": "node --import ./tests/register-typescript.mjs --test tests/data-access.test.mjs",
+    "test:admin": "node --import ./tests/register-typescript.mjs --test tests/admin-portal.test.mjs",
     "test:settings": "node --import ./tests/register-typescript.mjs --test tests/settings.test.mjs",
     "typecheck": "tsc --noEmit --incremental false"
   },
