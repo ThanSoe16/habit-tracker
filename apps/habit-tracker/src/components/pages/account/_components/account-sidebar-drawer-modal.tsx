@@ -14,6 +14,7 @@ import {
 import { cn } from '@/utils/cn';
 import { useUserStore } from '@/store/use-user-store';
 import { useRouter } from 'next/navigation';
+import packageInfo from '../../../../../package.json';
 
 interface AccountSidebarDrawerModalProps {
   isOpen: boolean;
@@ -149,7 +150,7 @@ export function AccountSidebarDrawerModal({ isOpen, onClose }: AccountSidebarDra
           {/* Footer */}
           <div className="p-4 border-t border-gray-100 dark:border-zinc-800">
             <p className="text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-              Habit Tracker v2.0.2
+              Habit Tracker v{packageInfo.version}
             </p>
           </div>
         </div>
