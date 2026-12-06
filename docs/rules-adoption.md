@@ -1,7 +1,10 @@
 > Account isolation update (2026-09-12): the new migration replaces the legacy public
-> policies and scopes account data. See [rollout and verification](account-ownership.md).
+> policies and scopes account data. See [rollout and verification](../apps/habit-tracker/docs/account-ownership.md).
 > Earlier gaps below describe the pre-migration baseline, not the new intended schema;
 > hosted deployment and generated database types still require the documented steps.
+
+Habit Tracker now lives in `apps/habit-tracker/`; application paths and direct
+commands in this review are relative to that directory.
 
 # Rules adoption — 2026-09-07
 
@@ -97,15 +100,15 @@ reference documents were preserved.
 This is a broad integration pass, not evidence that every legacy component and
 service now meets every rule. In particular:
 
-| Area | Remaining work |
-| --- | --- |
-| Database | Ownership/RLS changes are excluded by the user's decision. Real generated Database types still require a configured disposable migrated database; no handwritten replacement was fabricated. |
-| Zustand/Query migration | Budget, gym, habits, media, and settings retain established store write paths. Fully migrating these flows and their retry/realtime consumers is still separate work; mounting the provider alone does not complete it. |
-| Legacy shared state | Budget/media/profile and gym records remain shared by the existing model. This refactor does not turn local identity cache keys into database authorization. |
-| Background writes | Legacy gym plan/log/custom-exercise and habit completion/unit/reordering adapters still need full persistence/error/retry integration with their consumers. Push/admin job services also need a separate complete-data and service-contract pass. |
-| Forms and layout | The extracted habit form and media card are below 300 lines. Other oversized legacy pages, custom dialogs, fields, layout/color tokens, and accessibility details remain to be migrated. |
-| Wellbeing writes | Focus creation plus app association remains a multi-request operation. Database transactions, write concurrency, and the entire focus timer's optimistic failure UX are not established by these changes. |
-| Browser acceptance | Keyboard interaction, actual modal failure behavior, dirty form refresh, and account-switch races still need authenticated browser verification. |
+| Area                    | Remaining work                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database                | Ownership/RLS changes are excluded by the user's decision. Real generated Database types still require a configured disposable migrated database; no handwritten replacement was fabricated.                                                      |
+| Zustand/Query migration | Budget, gym, habits, media, and settings retain established store write paths. Fully migrating these flows and their retry/realtime consumers is still separate work; mounting the provider alone does not complete it.                           |
+| Legacy shared state     | Budget/media/profile and gym records remain shared by the existing model. This refactor does not turn local identity cache keys into database authorization.                                                                                      |
+| Background writes       | Legacy gym plan/log/custom-exercise and habit completion/unit/reordering adapters still need full persistence/error/retry integration with their consumers. Push/admin job services also need a separate complete-data and service-contract pass. |
+| Forms and layout        | The extracted habit form and media card are below 300 lines. Other oversized legacy pages, custom dialogs, fields, layout/color tokens, and accessibility details remain to be migrated.                                                          |
+| Wellbeing writes        | Focus creation plus app association remains a multi-request operation. Database transactions, write concurrency, and the entire focus timer's optimistic failure UX are not established by these changes.                                         |
+| Browser acceptance      | Keyboard interaction, actual modal failure behavior, dirty form refresh, and account-switch races still need authenticated browser verification.                                                                                                  |
 
 ### Verification
 

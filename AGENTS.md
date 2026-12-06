@@ -1,5 +1,16 @@
 # Project instructions
 
+## Workspace boundaries
+
+All applications live in `apps/*`: Habit Tracker is in `apps/habit-tracker` and
+portfolio is in `apps/portfolio`. Reusable packages live in `packages/*`, using
+pnpm workspaces and one root lockfile. The root package only forwards commands;
+existing `pnpm dev`, `pnpm build`, test and native commands target Habit Tracker.
+Each app owns its dependencies, environment files, TypeScript, and lint checks.
+Habit Tracker's native projects live alongside its source inside its app directory.
+Never import another app's source directly or copy Habit Tracker credentials into
+a new app. See README.md for commands and Vercel project settings.
+
 Read these project rules before making changes:
 
 1. [Coding and architecture](.agent/rules/my-coding-style.md)

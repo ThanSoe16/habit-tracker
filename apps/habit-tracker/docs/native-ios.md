@@ -1,5 +1,8 @@
 # Native Tauri app
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 For the new Capacitor iOS/Android foundation, use [mobile-capacitor.md](./mobile-capacitor.md)
 and the `mobile:*` scripts. This document describes the preserved Tauri target. Keep it for
 desktop and retain the legacy mobile workflow until the Capacitor device checklist passes.
@@ -12,7 +15,7 @@ client-side cloud services. See [native-web-parity.md](./native-web-parity.md).
 
 ## Development
 
-Install dependencies with `pnpm install`. The native scripts read the repository's
+Install dependencies with `pnpm install`. The native scripts read the app's
 existing `.env.local` through Next's environment loader. Set
 `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` there, as for
 the web app. Never put a service-role key in the app.

@@ -1,5 +1,8 @@
 # Exercise image generation
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 ## basic-crunches
 
 - Asset: `public/work-out/core-abs/basic-crunches.png`

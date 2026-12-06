@@ -1,6 +1,6 @@
 [mcp_servers.momentic]
-command = "npx"
-args = [ "-y", "momentic", "mcp", "--config", "momentic.config.yaml" ]
+command = "pnpm"
+args = [ "--filter", "habit-tracker", "exec", "momentic", "mcp", "--config", "momentic.config.yaml" ]
 startup_timeout_sec = 30
 
 [mcp_servers.momentic.tools.momentic_test_create]

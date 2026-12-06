@@ -1,5 +1,8 @@
 # Account ownership and rollout
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 The app supports separate personal accounts through email/password login for existing
 accounts. The login page does not offer registration or Google/GitHub sign-in. It does
 not implement shared household/team workspaces. Personal tables use `user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE`,

@@ -1,5 +1,8 @@
 # Browser test coverage
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 All 65 App Router page routes have a mapped Momentic case. This is a coverage map, not a claim that every case passed. See the latest run results in `test-results/`.
 
 Run `pnpm test:e2e --url-override http://127.0.0.1:3001/login` for the full page suite. Use `--feature habits` (or `access`, `account`, `budget`, `goals`, `media`, `mood`, `wellbeing`, `workout`, `fixtures`) for a focused run.

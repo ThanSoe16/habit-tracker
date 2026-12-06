@@ -1,5 +1,8 @@
 # Savings
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 `/budget/savings` tracks money held aside, including deposits received from someone
 such as Mom. Home's **Current Balance** is the spendable wallet balance plus all
 savings balances in the selected currency, plus the relationship fund balance when
