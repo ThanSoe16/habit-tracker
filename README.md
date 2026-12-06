@@ -1,4 +1,5 @@
-This pnpm workspace contains Habit Tracker and an independent portfolio starter.
+This pnpm workspace contains Habit Tracker, its independent promotional website,
+and a separate admin portal.
 All applications live under `apps/`, with reusable packages under `packages/`.
 
 ## Workspace layout
@@ -12,16 +13,17 @@ All applications live under `apps/`, with reusable packages under `packages/`.
 │   │   ├── android/, ios/, src-tauri/
 │   │   ├── supabase/, tests/, e2e/, scripts/, docs/
 │   │   └── package.json, .env.local, app configuration
-│   └── portfolio/     Independent Next.js app (@habit-tracker/portfolio)
-├── packages/          Future shared packages
+│   ├── portfolio/     Independent Next.js app (@habit-tracker/portfolio)
+│   └── admin/         Admin portal (@habit-tracker/admin, port 3003)
+├── packages/          Shared packages, including generated database types
 ├── package.json       Workspace command shortcuts
 ├── pnpm-workspace.yaml
 └── pnpm-lock.yaml     One lockfile for the whole workspace
 ```
 
 Each app declares its own dependencies and owns its environment files. The
-portfolio uses no Habit Tracker credentials or application data. Its content is a
-starter showcasing the existing project; personalize it before publishing.
+portfolio uses no Habit Tracker credentials or application data. It promotes the
+product with feature highlights and an interactive preview using sample data.
 
 Project coding rules start in [AGENTS.md](AGENTS.md). The supplied reference examples
 are in [docs/agent-examples](docs/agent-examples/README.md); see the
@@ -52,7 +54,12 @@ pnpm build:portfolio
 pnpm start:portfolio    # Serve the production build on port 3002
 ```
 
-Portfolio pages live in `apps/portfolio/src/app/`. Its independent checks are:
+Portfolio pages live in `apps/portfolio/src/app/`. The live app link is configured in
+`apps/portfolio/src/lib/site-config.ts`. On Vercel, `NEXT_PUBLIC_SITE_URL` can set the
+promotional site’s canonical origin for social sharing; Vercel domains are detected
+automatically. The demo only changes sample data in the page and resets on refresh.
+
+Its independent checks are:
 
 ```bash
 pnpm --filter @habit-tracker/portfolio lint
@@ -74,8 +81,13 @@ Do not create app-specific lockfiles or import code directly from another
 app's source. Extract a shared package only when it is needed by multiple apps; see
 [shared package conventions](packages/README.md).
 
-Support and admin apps are not implemented yet. An admin console needs an explicit
-authorization design before it can access protected data.
+The admin portal is implemented in `apps/admin`. Run `pnpm dev:admin` for
+http://localhost:3003 or `pnpm build:admin` for a production build. See its
+[setup and backend rollout guide](apps/admin/README.md) for public environment
+configuration, administrator membership, account CRUD/blocking, audit logs, and
+portfolio contact-message archiving. Deploy it as a separate Vercel project rooted
+at `apps/admin`. Backend migrations and Edge Functions are prepared locally;
+configure and deploy them before using real accounts. A support app is not implemented.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 

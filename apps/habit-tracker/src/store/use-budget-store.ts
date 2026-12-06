@@ -55,6 +55,30 @@ export async function refreshBudgetAfterTransfer(): Promise<boolean> {
 export const assertBudgetReadyForSavings = assertBudgetReadyForTransfer;
 export const refreshBudgetAfterSavings = refreshBudgetAfterTransfer;
 
+/** The legacy store still owns the sale and its retry queue. Never credit twice on retry. */
+export async function saveGoldSale(id: string, sellPrice: number, soldDate: string) {
+  const revision = identityRevision();
+  const holding = useBudgetStore.getState().goldHoldings.find((record) => record.id === id);
+  if (!holding) throw new Error('This gold record is no longer available.');
+  const validation = goldFormSchema.safeParse({
+    ...holding,
+    note: holding.note ?? '',
+    status: 'sold',
+    sellPrice,
+    soldDate,
+  });
+  if (!validation.success)
+    throw new Error(validation.error.issues[0]?.message ?? 'Enter valid sale details.');
+  if (holding.status === 'sold') {
+    if (holding.sellPrice !== sellPrice || holding.soldDate !== soldDate)
+      throw new Error('This gold sale has changed. Close the form and check the record.');
+  } else {
+    useBudgetStore.getState().sellGold(id, sellPrice, soldDate);
+  }
+  await budgetSyncScheduler.flushNow();
+  assertIdentityRevision(revision);
+}
+
 function selectBudgetSnapshot(state: BudgetStoreState): BudgetSnapshot {
   return {
     walletBalances: state.walletBalances,
@@ -682,7 +706,14 @@ export const useBudgetStore = create<BudgetStoreState>()(
 );
 
 useBudgetStore.subscribe((state, previousState) => {
-  if (isApplyingRemoteBudgetState || isPartitioningStores()) return;
+  // Restoring a device cache is a read. Uploading it can overwrite newer balances
+  // from another device and also blocks the first cloud refresh as a pending save.
+  if (
+    isApplyingRemoteBudgetState ||
+    isPartitioningStores() ||
+    useBudgetStore.persist?.hasHydrated() === false
+  )
+    return;
   budgetSyncScheduler.schedule(selectBudgetSnapshot(state), selectBudgetSnapshot(previousState));
 });
 

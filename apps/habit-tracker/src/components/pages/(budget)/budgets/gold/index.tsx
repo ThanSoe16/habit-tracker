@@ -4,17 +4,15 @@ import { useBudgetList, useGoldSummary } from '@/features/budget/services/list-q
 import { InfiniteListEnd } from '@/components/shared/infinite-list';
 
 import React, { useMemo, useState } from 'react';
-import { Gem, Plus, TrendingUp } from 'lucide-react';
+import { Gem, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { formatCurrency, GoldHolding, useBudgetStore } from '@/store/use-budget-store';
 import { GoldRecordCard } from './_components/gold-record-card';
 import { GoldRecordDrawer } from './_components/gold-record-drawer';
-import { formatGoldWeight } from '@/features/budget/utils/gold-weight';
+import { useSellGold } from '@/features/budget/services/mutations';
+import { SellGoldDrawer } from './_components/sell-gold-drawer';
 import { useQueryIdentity } from '@/components/providers/query-provider';
 import { cn } from '@/utils/cn';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
-import { MoneyInput } from '@/components/ui/money-input';
-import { DatePicker } from '@/components/ui/date-picker';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -37,7 +35,8 @@ export default function GoldPage() {
 
 function GoldPageContent() {
   const goldHoldings = useBudgetStore((state) => state.goldHoldings);
-  const sellGold = useBudgetStore((state) => state.sellGold);
+  const userId = useQueryIdentity();
+  const sale = useSellGold();
   const deleteGoldHolding = useBudgetStore((state) => state.deleteGoldHolding);
   const [filter, setFilter] = useState<HoldingFilter>('all');
   const [buyDrawerOpen, setBuyDrawerOpen] = useState(false);
@@ -69,19 +68,25 @@ function GoldPageContent() {
     .filter((holding) => holding.status === 'sold' && holding.currency === 'MMK')
     .reduce((sum, holding) => sum + (holding.sellPrice || 0) - holding.buyPrice, 0);
 
-  const handleSell = (event: React.FormEvent) => {
+  const handleSell = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!sellingHolding) return;
+    if (!sellingHolding || !userId || sale.isPending) return;
     const price = Number(sellPrice.replace(/,/g, ''));
-    if (!price || price <= 0) {
+    if (!Number.isFinite(price) || price <= 0) {
       toast.error('Enter the total selling price.');
       return;
     }
-    sellGold(sellingHolding.id, price, soldDate);
-    toast.success('Gold sale saved and added to your wallet.');
-    setSellingHolding(null);
-    setSellPrice('');
-    setSoldDate(today());
+    try {
+      await sale.mutateAsync({ userId, id: sellingHolding.id, sellPrice: price, soldDate });
+      toast.success('Gold sale and wallet balance saved to cloud.');
+      setSellingHolding(null);
+      setSellPrice('');
+      setSoldDate(today());
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'The sale has not finished syncing. Please retry.',
+      );
+    }
   };
 
   return (
@@ -166,6 +171,7 @@ function GoldPageContent() {
               holding={holding}
               onEdit={setEditingHolding}
               onSell={(record) => {
+                sale.reset();
                 setSellingHolding(record);
                 setSellPrice('');
                 setSoldDate(today());
@@ -187,42 +193,17 @@ function GoldPageContent() {
         />
       )}
 
-      <Drawer open={!!sellingHolding} onOpenChange={(open) => !open && setSellingHolding(null)}>
-        <DrawerContent className="z-[80] mx-auto max-w-lg rounded-t-[36px] bg-white p-6 text-gray-900 dark:bg-zinc-900 dark:text-white">
-          <DrawerTitle className="mb-1 flex items-center gap-2 text-base font-black">
-            <TrendingUp className="h-5 w-5 text-emerald-600" /> Sell Gold
-          </DrawerTitle>
-          <p className="mb-5 text-xs font-semibold text-gray-400">
-            {sellingHolding && formatGoldWeight(sellingHolding)} · Cost{' '}
-            {sellingHolding && formatCurrency(sellingHolding.buyPrice, sellingHolding.currency)}
-          </p>
-          <form onSubmit={handleSell} className="space-y-4">
-            <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Total selling price
-              </label>
-              <MoneyInput
-                value={sellPrice}
-                setValue={setSellPrice}
-                postfix={sellingHolding?.currency || 'MMK'}
-                placeholder="Enter total sale price"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                Sold date
-              </label>
-              <DatePicker value={soldDate} onChange={setSoldDate} />
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-2xl bg-emerald-600 py-3.5 text-sm font-black text-white"
-            >
-              Confirm Sale
-            </button>
-          </form>
-        </DrawerContent>
-      </Drawer>
+      <SellGoldDrawer
+        holding={sellingHolding}
+        price={sellPrice}
+        setPrice={setSellPrice}
+        date={soldDate}
+        setDate={setSoldDate}
+        pending={sale.isPending}
+        error={sale.error?.message}
+        onClose={() => setSellingHolding(null)}
+        onSubmit={handleSell}
+      />
 
       <AlertDialog
         open={!!deletingHolding}

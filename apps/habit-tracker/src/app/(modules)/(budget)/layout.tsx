@@ -5,6 +5,7 @@ import { SettingsPageHeader } from '@/components/shared/settings/settings-page-h
 import { cn } from '@/utils/cn';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { BudgetAppSidebar } from '@/components/pages/(budget)/_components/budget-sidebar';
+import { BudgetSyncStatus } from '@/components/pages/(budget)/_components/budget-sync-status';
 import { Wallet } from 'lucide-react';
 
 export default function BudgetLayout({ children }: { children: React.ReactNode }) {
@@ -39,6 +40,7 @@ export default function BudgetLayout({ children }: { children: React.ReactNode }
                 <div className="w-10 h-10" />
               </header>
             )}
+            {!isSettings && <BudgetSyncStatus />}
             {children}
           </div>
         </main>

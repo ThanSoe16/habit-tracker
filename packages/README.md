@@ -5,5 +5,7 @@ package its own `package.json`, explicit exports, and declared dependencies. App
 should consume shared packages through `workspace:*` dependencies rather than
 importing another app's source files.
 
-Habit Tracker currently owns its existing UI and domain code. The portfolio is
-independent; no shared runtime package is needed yet.
+Habit Tracker owns its existing UI and domain code. The portfolio remains
+independent. `@habit-tracker/database-types` contains generated public database
+types used by the admin browser and the Supabase Edge Functions. It contains no
+credentials or runtime database client. See `apps/admin/README.md` for generation.

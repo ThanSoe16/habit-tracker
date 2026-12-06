@@ -9,6 +9,28 @@ import type {
   MonthlySalaryPayload,
 } from '../types';
 
+export function useSellGold() {
+  return useMutation({
+    mutationFn: async ({
+      userId,
+      id,
+      sellPrice,
+      soldDate,
+    }: {
+      userId: string;
+      id: string;
+      sellPrice: number;
+      soldDate: string;
+    }) => {
+      await requireIdentity(userId);
+      const { saveGoldSale } = await import('@/store/use-budget-store');
+      await requireIdentity(userId);
+      await saveGoldSale(id, sellPrice, soldDate);
+    },
+    retry: false,
+  });
+}
+
 export function useAddExpense() {
   const queryClient = useQueryClient();
   return useMutation({
