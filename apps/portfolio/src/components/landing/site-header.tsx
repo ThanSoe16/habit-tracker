@@ -2,13 +2,16 @@
 
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import Link from 'next/link';
 import { siteConfig } from '@/lib/site-config';
 import { Brand } from './brand';
 
 const links = [
-  { href: '#features', label: 'Features' },
-  { href: '#how-it-works', label: 'How it works' },
-  { href: '#faq', label: 'FAQs' },
+  { href: '/#features', label: 'Features' },
+  { href: '/#how-it-works', label: 'How it works' },
+  { href: '/guide', label: 'User guide' },
+  { href: '/#faq', label: 'FAQs' },
+  { href: '/#contact', label: 'Contact us' },
 ];
 
 export function SiteHeader() {
@@ -29,19 +32,19 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <a
-          href="#main"
+        <Link
+          href="/"
           className="brand-link"
           aria-label="Habit Tracker home"
           onClick={() => setMenuOpen(false)}
         >
           <Brand />
-        </a>
+        </Link>
         <nav className="desktop-navigation" aria-label="Main navigation">
           {links.map((link) => (
-            <a key={link.href} href={link.href}>
+            <Link key={link.href} href={link.href}>
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <a className="button button-dark header-cta" href={siteConfig.appUrl}>
@@ -65,9 +68,9 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
         >
           {links.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
+            <Link key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>
               {link.label}
-            </a>
+            </Link>
           ))}
           <a href={siteConfig.appUrl}>Start tracking</a>
         </nav>

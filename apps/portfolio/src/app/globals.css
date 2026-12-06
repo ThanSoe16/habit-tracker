@@ -11,6 +11,7 @@
   --orange: #d77d54;
   --peach: #f6e6d9;
   --border: #e2e6dc;
+  --contact-error: #9e342c;
   --font-serif-fallback: Georgia, 'Times New Roman', serif;
 }
 * {
@@ -159,7 +160,7 @@ em {
 }
 .desktop-navigation {
   display: flex;
-  gap: 32px;
+  gap: 24px;
   color: #62695f;
   font-size: 0.9375rem;
 }
@@ -1556,6 +1557,7 @@ h2 em {
 }
 .footer-top nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 27px;
   font-size: 0.8125rem;
@@ -1636,6 +1638,21 @@ h2 em {
   }
   .heatmap {
     gap: 4px;
+  }
+}
+@media (max-width: 1050px) {
+  .desktop-navigation,
+  .header-cta {
+    display: none;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  .mobile-navigation {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 18px;
+    gap: 8px;
   }
 }
 @media (max-width: 900px) {

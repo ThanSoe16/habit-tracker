@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { productModules } from '@/lib/product-modules';
 import { siteConfig } from '@/lib/site-config';
 import { Brand } from './brand';
@@ -15,6 +16,8 @@ import { FeatureStories } from './feature-stories';
 import { ProductDemo } from './product-demo';
 import { ProductCover } from './product-cover';
 import { SiteHeader } from './site-header';
+import { GuideTeaser } from './guide-teaser';
+import { ContactSection } from './contact-section';
 
 const steps = [
   {
@@ -43,9 +46,9 @@ const faqs = [
       'Habit Tracker has five main modules: Habits, Workout, Mood Stat, Budget, and Goals. Build routines with timers and streaks, plan workouts, record your mood, organize finances, and break goals into smaller steps. Focus sessions and a media library are also available.',
   },
   {
-    question: 'Is the Today screen shown here from the real app?',
+    question: 'Are the feature photos from the real app?',
     answer:
-      'Yes. The “Inside Habit Tracker” section shows a screenshot captured from the live app. It is a snapshot of one routine; your own habits, progress, and appearance will be personal to you.',
+      'Yes. The five feature sections use screenshots from the existing live account. The Budget photo shows navigation without private figures, and financial amounts in the goal photo are hidden. Your own entries, dates, and appearance may differ.',
   },
   {
     question: 'Can I use it on my phone?',
@@ -172,6 +175,7 @@ export function LandingPage() {
             ))}
           </ol>
         </section>
+        <GuideTeaser />
         <section className="section-shell faq-section" id="faq" aria-labelledby="faq-title">
           <div className="faq-intro">
             <p className="eyebrow">A LITTLE MORE CLARITY</p>
@@ -197,6 +201,7 @@ export function LandingPage() {
             ))}
           </div>
         </section>
+        <ContactSection />
         <section className="shell final-cta" aria-labelledby="cta-title">
           <div className="cta-art" aria-hidden="true">
             <span />
@@ -235,6 +240,8 @@ export function LandingPage() {
           <nav aria-label="Footer navigation">
             <a href="#features">Features</a>
             <a href="#demo">Try the demo</a>
+            <Link href="/guide">User guide</Link>
+            <a href="#contact">Contact us</a>
             <a href={siteConfig.sourceUrl} target="_blank" rel="noreferrer noopener">
               <Github size={16} />
               GitHub<span className="sr-only"> (opens in a new tab)</span>
