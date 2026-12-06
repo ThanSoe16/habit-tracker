@@ -22,6 +22,15 @@
 
 ## Folder Structure
 
+This is a pnpm workspace. Applications live in `apps/*`: Habit Tracker is in
+`apps/habit-tracker`, and the independent portfolio is in `apps/portfolio`.
+Reusable packages live in `packages/*`. Each app owns its dependencies,
+environment, configuration and checks; all use the root `pnpm-lock.yaml`.
+Root commands forward to Habit Tracker. See [workspace commands and deployment](README.md).
+
+The source tree below is relative to `apps/habit-tracker/`. Its `native/`,
+`android/`, `ios/`, `src-tauri/`, `supabase/`, tests and scripts are siblings of `src/`.
+
 ```
 src/
 ├── app/                  # Next.js App Router (Pages, Layouts, API Routes)

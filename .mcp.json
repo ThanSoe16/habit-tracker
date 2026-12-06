@@ -1,9 +1,11 @@
 {
   "mcpServers": {
     "momentic": {
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
+        "--filter",
+        "habit-tracker",
+        "exec",
         "momentic",
         "mcp",
         "--config",

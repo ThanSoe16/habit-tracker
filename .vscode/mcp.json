@@ -2,9 +2,11 @@
   "servers": {
     "momentic": {
       "type": "stdio",
-      "command": "npx",
+      "command": "pnpm",
       "args": [
-        "-y",
+        "--filter",
+        "habit-tracker",
+        "exec",
         "momentic",
         "mcp",
         "--config",

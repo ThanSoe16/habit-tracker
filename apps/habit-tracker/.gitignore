@@ -1,0 +1,18 @@
+# App-specific test and native build artifacts
+/test-results/
+/reports/
+/.momentic-mcp/
+/e2e/.auth/
+/native/.next/
+/native/out/
+/native/public/
+/native/mobile/app/
+/native/mobile/public/
+/native/mobile/.next/
+/native/mobile/out/
+/native/desktop/app/
+/native/desktop/public/
+/native/desktop/.next/
+/native/desktop/out/
+/src-tauri/target/
+/src-tauri/gen/

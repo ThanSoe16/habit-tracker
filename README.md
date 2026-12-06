@@ -1,29 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This pnpm workspace contains Habit Tracker and an independent portfolio starter.
+All applications live under `apps/`, with reusable packages under `packages/`.
+
+## Workspace layout
+
+```text
+./
+├── apps/
+│   ├── habit-tracker/  Habit Tracker (package name: habit-tracker)
+│   │   ├── src/, public/
+│   │   ├── native/     Mobile and desktop web builds
+│   │   ├── android/, ios/, src-tauri/
+│   │   ├── supabase/, tests/, e2e/, scripts/, docs/
+│   │   └── package.json, .env.local, app configuration
+│   └── portfolio/     Independent Next.js app (@habit-tracker/portfolio)
+├── packages/          Future shared packages
+├── package.json       Workspace command shortcuts
+├── pnpm-workspace.yaml
+└── pnpm-lock.yaml     One lockfile for the whole workspace
+```
+
+Each app declares its own dependencies and owns its environment files. The
+portfolio uses no Habit Tracker credentials or application data. Its content is a
+starter showcasing the existing project; personalize it before publishing.
 
 Project coding rules start in [AGENTS.md](AGENTS.md). The supplied reference examples
 are in [docs/agent-examples](docs/agent-examples/README.md); see the
 [adoption review](docs/rules-adoption.md) for integration gaps and verification.
 
-See [account ownership and rollout](docs/account-ownership.md) before deploying the
+See [account ownership and rollout](apps/habit-tracker/docs/account-ownership.md) before deploying the
 account-based version or inviting other people.
 
 ## Getting Started
 
-First, run the development server:
+Use pnpm 10.7.1 (declared in `package.json`) and install from the repository root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install --frozen-lockfile
 pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Habit Tracker pages live in `apps/habit-tracker/src/app/`. Existing commands such as `pnpm build`,
+`pnpm dev:mobile`, and `pnpm dev:native` still target Habit Tracker.
+
+Run the portfolio separately, or alongside Habit Tracker in another terminal:
+
+```bash
+pnpm dev:portfolio       # http://localhost:3002
+pnpm build:portfolio
+pnpm start:portfolio    # Serve the production build on port 3002
+```
+
+Portfolio pages live in `apps/portfolio/src/app/`. Its independent checks are:
+
+```bash
+pnpm --filter @habit-tracker/portfolio lint
+pnpm --filter @habit-tracker/portfolio typecheck
+```
+
+TypeScript and ESLint configurations belong to each app. `pnpm lint` and
+`pnpm typecheck` at the root target Habit Tracker. Use `pnpm lint:all` and
+`pnpm typecheck:all` to check every workspace package with those scripts, or
+`pnpm --filter habit-tracker <script>` to target Habit Tracker explicitly.
+
+## Adding another app
+
+Create `apps/support` or `apps/admin` with its own `package.json`, scripts,
+framework configuration, and environment files. Workspace patterns already cover
+`apps/*` and `packages/*`. Give each project a unique package name and local port,
+then run `pnpm install` at the repository root and commit the updated root lockfile.
+Do not create app-specific lockfiles or import code directly from another
+app's source. Extract a shared package only when it is needed by multiple apps; see
+[shared package conventions](packages/README.md).
+
+Support and admin apps are not implemented yet. An admin console needs an explicit
+authorization design before it can access protected data.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
@@ -34,7 +86,7 @@ page, empty-field validation, short-password validation, and retained form input
 It does not require a user account or submit valid credentials to Supabase.
 
 For successful sign-in coverage, configure an existing dedicated test account in
-the gitignored `.env.local` file alongside the app's Supabase settings:
+the gitignored `apps/habit-tracker/.env.local` file alongside the app's Supabase settings:
 
 ```dotenv
 E2E_LOGIN_EMAIL=your-test-account@example.com
@@ -55,13 +107,13 @@ pnpm test:login:success --url-override http://127.0.0.1:3001/login
 ```
 
 Use `pnpm test:e2e:lint` to validate the YAML and `pnpm test:e2e:ui` to open the
-Momentic editor. The existing `web/add-to-cart.test.yaml` uses Momentic's demo
+Momentic editor. The existing `apps/habit-tracker/web/add-to-cart.test.yaml` uses Momentic's demo
 environment and is excluded from the login commands. Generated reports and
 session artifacts are gitignored.
 
 ## All-page browser tests
 
-The [coverage map](docs/e2e-coverage.md) lists cases for all 65 page routes,
+The [coverage map](apps/habit-tracker/docs/e2e-coverage.md) lists cases for all 65 page routes,
 including redirects, missing habits, filters, reports, settings dialogs, and
 form validation. Temporary habit and goal workflows also cover create, detail,
 edit, persistence, deletion cancellation, and deletion.
@@ -88,18 +140,18 @@ verifies cleanup using the ordinary account session and only this run's exact
 record names, including when a browser case fails. Financial transactions,
 existing records, device capture, and bulk reset controls are not submitted.
 
-The saved browser session in `e2e/.auth/` is private and gitignored. For individual
+The saved browser session in `apps/habit-tracker/e2e/.auth/` is private and gitignored. For individual
 page debugging, run `pnpm test:e2e:auth` with the same URL override first, then
 select a case in the Momentic editor or run a specific file with the CLI:
 
 ```bash
-pnpm exec momentic run e2e/pages/budget/budget-income.test.yaml --url-override http://127.0.0.1:3001/login
+pnpm --filter habit-tracker exec momentic run e2e/pages/budget/budget-income.test.yaml --url-override http://127.0.0.1:3001/login
 ```
 
 `pnpm test:e2e:pages` reruns all non-fixture page cases using the saved session.
 Run fixture cases through `pnpm test:e2e --feature fixtures` so fallback cleanup
-is available. If a process is forcibly killed, inspect `e2e/.auth/last-run.json`
-for the fixture run ID; remove `e2e/.auth/run.lock` only after confirming that no
+is available. If a process is forcibly killed, inspect `apps/habit-tracker/e2e/.auth/last-run.json`
+for the fixture run ID; remove `apps/habit-tracker/e2e/.auth/run.lock` only after confirming that no
 suite is running.
 
 ## Learn More
@@ -113,6 +165,28 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Keep the existing Habit Tracker Vercel project, domain, and environment variables,
+and change its **Root Directory to `apps/habit-tracker`**. Its build command remains
+`pnpm build`, running inside that app. Check that any custom Install Command uses
+pnpm and the committed root lockfile.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To deploy the portfolio, import the same Git repository as a **new Vercel project**:
+
+| Setting               | Habit Tracker (existing)      | Portfolio (new)                       |
+| --------------------- | ----------------------------- | ------------------------------------- |
+| Root Directory        | `apps/habit-tracker`          | `apps/portfolio`                      |
+| Framework             | Next.js                       | Next.js                               |
+| Build Command         | `pnpm build`                  | `pnpm build` (runs inside portfolio)  |
+| Output Directory      | Next.js default               | Next.js default                       |
+| Environment variables | Existing Habit Tracker values | None required                         |
+| Domain                | Existing domain               | Assign a separate domain or subdomain |
+
+Use a branch preview to verify `/login`, an existing application route, and PWA
+assets before merging. Verify the portfolio in its own project preview. A push to
+a production branch can trigger Vercel auto-deployment; local changes alone do not
+update the live site. Update the Habit Tracker Root Directory in Vercel before deploying this migration.
+This repository change does not update hosted project settings automatically. Shared-package source access, if added later, may require enabling
+Vercel's option to include source files outside the app's Root Directory.
+
+See [Vercel's monorepo documentation](https://vercel.com/docs/monorepos) for managing
+multiple projects connected to one repository.

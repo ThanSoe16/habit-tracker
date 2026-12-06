@@ -1,5 +1,8 @@
 # Capacitor mobile app
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 Capacitor owns the iOS and Android Habit Tracker app. It uses the website's complete
 route tree, page components, forms, navigation, fonts and styles. Habits (including
 create/edit/delete), workout, mood, budget, media, wellbeing, Goals and account settings

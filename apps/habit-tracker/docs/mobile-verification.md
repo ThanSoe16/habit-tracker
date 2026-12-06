@@ -1,5 +1,8 @@
 # Mobile foundation verification — 28 November 2026
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 Environment: pnpm 10.7.1, Node 26.8.2, Next.js 16.1.6, Capacitor 8.6.3, Local Notifications
 8.3.1, App 8.1.2 and Network 8.0.1. All account/habit fixtures in automated checks are synthetic. No database
 migration, hosted data write or live account test was performed.

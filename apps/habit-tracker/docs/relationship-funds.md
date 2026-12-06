@@ -1,5 +1,8 @@
 # Relationship Funds
 
+Paths and direct commands in this document are relative to `apps/habit-tracker/`.
+Install workspace dependencies from the repository root.
+
 `/budget/relationship-funds` tracks flexible **Save money** and **Spend money**
 transactions for **TSO** and **Nway**, in MMK. Each transaction has an editable
 amount, person, type, date, name, and optional note.

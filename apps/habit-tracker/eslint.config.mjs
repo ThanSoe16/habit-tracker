@@ -13,7 +13,16 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
-    '.next/**',
+    '**/.next/**',
+    '**/out/**',
+    'native/**/public/**',
+    'android/**',
+    'ios/**',
+    'src-tauri/target/**',
+    'src-tauri/gen/**',
+    'test-results/**',
+    'public/sw.js',
+    '.momentic-mcp/**',
     'out/**',
     'build/**',
     'next-env.d.ts',
