@@ -9,3 +9,7 @@ Habit Tracker owns its existing UI and domain code. The portfolio remains
 independent. `@habit-tracker/database-types` contains generated public database
 types used by the admin browser and the Supabase Edge Functions. It contains no
 credentials or runtime database client. See `apps/admin/README.md` for generation.
+
+`@habit-tracker/habit-settings` shares schedule/measurement validation, row contracts
+and display labels between admin habit publication and recipient notifications.
+It contains no app UI, database client or account state.

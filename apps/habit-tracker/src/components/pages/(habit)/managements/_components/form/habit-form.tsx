@@ -21,6 +21,7 @@ import {
 import type { UseFormReturn } from 'react-hook-form';
 import { X, ChevronRight, Target } from 'lucide-react';
 import { HabitKindField } from '@/components/pages/(habit)/_components/habit-behavior-fields';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 const HabitForm = ({
   form,
@@ -65,14 +66,16 @@ const HabitForm = ({
                 {isEdit ? 'Edit Habit' : 'Create Habit'}
               </h1>
             </div>
-            <button
-              type="button"
-              onClick={onCancel}
-              aria-label="Cancel habit editing"
-              className="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground shadow-xs transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <PageHeaderActions>
+              <button
+                type="button"
+                onClick={onCancel}
+                aria-label="Cancel habit editing"
+                className="w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-foreground shadow-xs transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </PageHeaderActions>
           </div>
 
           <FieldGroup className="flex flex-col gap-6">

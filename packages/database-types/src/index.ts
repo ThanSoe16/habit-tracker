@@ -914,6 +914,121 @@ export type Database = {
         }
         Relationships: []
       }
+      habit_announcements: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          description: string
+          end_habit_date: string | null
+          end_habit_days: number | null
+          frequency: string
+          goal_value: number | null
+          habit_kind: string
+          id: string
+          name: string
+          published_at: string | null
+          repeat_days: number[]
+          revision: number
+          specific_dates: string[]
+          start_date: string | null
+          status: string
+          time_unit: string | null
+          timer_mode: string | null
+          type: string
+          unit: string | null
+          unit_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          description: string
+          end_habit_date?: string | null
+          end_habit_days?: number | null
+          frequency: string
+          goal_value?: number | null
+          habit_kind: string
+          id: string
+          name: string
+          published_at?: string | null
+          repeat_days?: number[]
+          revision?: number
+          specific_dates?: string[]
+          start_date?: string | null
+          status?: string
+          time_unit?: string | null
+          timer_mode?: string | null
+          type?: string
+          unit?: string | null
+          unit_type?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          end_habit_date?: string | null
+          end_habit_days?: number | null
+          frequency?: string
+          goal_value?: number | null
+          habit_kind?: string
+          id?: string
+          name?: string
+          published_at?: string | null
+          repeat_days?: number[]
+          revision?: number
+          specific_dates?: string[]
+          start_date?: string | null
+          status?: string
+          time_unit?: string | null
+          timer_mode?: string | null
+          type?: string
+          unit?: string | null
+          unit_type?: string
+        }
+        Relationships: []
+      }
+      habit_invitations: {
+        Row: {
+          announcement_id: string
+          created_at: string
+          habit_id: string | null
+          id: string
+          read_at: string | null
+          responded_at: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          announcement_id: string
+          created_at?: string
+          habit_id?: string | null
+          id?: string
+          read_at?: string | null
+          responded_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          announcement_id?: string
+          created_at?: string
+          habit_id?: string | null
+          id?: string
+          read_at?: string | null
+          responded_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "habit_invitations_announcement_id_fkey"
+            columns: ["announcement_id"]
+            isOneToOne: false
+            referencedRelation: "habit_announcements"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       habit_reminder_deliveries: {
         Row: {
           created_at: string
@@ -1735,6 +1850,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      habit_invitation_response_counts: {
+        Args: { p_id: string }
+        Returns: Json
+      }
       is_portal_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       portal_accounts: {
         Args: { p_page?: number; p_search?: string; p_status?: string }
@@ -1781,6 +1900,23 @@ export type Database = {
         Returns: Json
       }
       portal_user_summary: { Args: { p_user_id: string }; Returns: Json }
+      publish_habit: {
+        Args: {
+          p_description: string
+          p_frequency: string
+          p_habit_kind: string
+          p_id: string
+          p_name: string
+          p_repeat_days: number[]
+          p_settings?: Json
+        }
+        Returns: Json
+      }
+      publish_habit_draft: {
+        Args: { p_expected_revision: number; p_id: string }
+        Returns: Json
+      }
+      read_habit_invitation: { Args: { p_id: string }; Returns: Json }
       record_savings_transaction: {
         Args: {
           p_amount: number
@@ -1810,6 +1946,23 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      respond_habit_invitation: {
+        Args: { p_decision: string; p_id: string; p_start_date: string }
+        Returns: Json
+      }
+      save_habit_draft: {
+        Args: {
+          p_description: string
+          p_expected_revision?: number
+          p_frequency: string
+          p_habit_kind: string
+          p_id: string
+          p_name: string
+          p_repeat_days: number[]
+          p_settings: Json
+        }
+        Returns: Json
       }
       seed_digital_wellbeing_defaults: {
         Args: { target_user_id: string }

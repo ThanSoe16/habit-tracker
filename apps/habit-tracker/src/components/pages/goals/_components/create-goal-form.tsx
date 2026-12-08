@@ -20,6 +20,8 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { createGoalSchema, type CreateGoalValues } from '@/features/goals/types';
 import { CURRENCIES, type CurrencyCode } from '@/features/budget/store/model';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
+import { useUnsavedChanges } from '@/features/settings/use-unsaved-changes';
 
 type CreateGoalFormProps = {
   onCreate: (values: CreateGoalValues) => void;
@@ -48,6 +50,7 @@ export function CreateGoalForm({ onCreate, onCreated, onCancel }: CreateGoalForm
     reset,
     handleSubmit,
   } = form;
+  useUnsavedChanges(isDirty);
   const currency = useWatch({ control, name: 'currency' });
 
   const submit = handleSubmit((values) => {
@@ -67,16 +70,18 @@ export function CreateGoalForm({ onCreate, onCreated, onCancel }: CreateGoalForm
           <p className="text-xs font-bold uppercase text-primary">Goal setup</p>
           <h1 className="text-2xl font-bold text-foreground">Create Goal</h1>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="icon-lg"
-          onClick={cancel}
-          aria-label="Close goal setup"
-          className="size-10 rounded-full bg-card shadow-xs"
-        >
-          <X className="size-5" />
-        </Button>
+        <PageHeaderActions>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon-lg"
+            onClick={cancel}
+            aria-label="Close goal setup"
+            className="size-10 rounded-full bg-card shadow-xs"
+          >
+            <X className="size-5" />
+          </Button>
+        </PageHeaderActions>
       </header>
 
       <Card className="gap-0 rounded-2xl border border-border bg-card py-0 shadow-sm ring-0">

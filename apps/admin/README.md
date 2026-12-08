@@ -36,6 +36,160 @@ checks, private allowlist, explicit fields and user-scoped predicates are verifi
 by the SQL acceptance tests. Anonymous execution and direct access to the private
 helpers are revoked. The migration adds no general table permissions.
 
+## Publish habit invitations
+
+Open **Regular Habits** (`/habits/regular`) or **One-Time Tasks**
+(`/habits/one-time`) to review separate paginated tables. Each section has its own
+creation dialog: **Create Habit** or **Create Task**. **View details** opens the
+full description and settings, plus Accepted, Rejected and Pending invitation
+counts and a total. Counts load only while the details popup is open, refresh
+every 30 seconds while visible, and have a manual Refresh/Try again action.
+A draft shows zero invitations sent. Loading/errors never become fake zero counts;
+a failed refresh keeps the previous counts with an error message.
+`/habits` redirects to Regular Habits.
+Creation saves an unpublished **Draft** with its status switch off. Drafts have an
+**Edit** action that shares the creation form, including goals, schedule and end
+condition. Saving a draft sends no notifications. Cancel checks unsaved changes;
+a failed save keeps the entered values for retry. Background refreshes preserve
+an open form's input.
+
+Turn on the status switch and confirm **Publish and notify users** when ready.
+The status becomes **Published**, the switch stays on and disabled, and **Edit**
+disappears. Publication is permanent; published settings cannot be changed or
+switched off. Existing publications are backfilled as Published without sending
+new invitations. Revision checks reject stale edits/publications, and concurrent
+publication retries send invitations only once. Older clients using `publish_habit`
+now save drafts, so they cannot bypass this step.
+
+One-time tasks use a single task date and simple done/undone completion, with no
+repeat schedule or measurement goal. Accepted tasks are stored with `type='task'`
+and appear in the user's existing One-Time Tasks screen. Existing publications
+remain regular habits. Both list queries and cache keys include the type.
+
+Create a regular habit with a name, description, build/quit
+direction, and the same schedule/measurement options as personal habits:
+
+- Start date; Daily with Every Day, Weekdays, Weekends or custom weekdays; Monthly
+  with selected days 1–31; or Specific Dates.
+- Yes / No with remarks; Duration with a target in minutes and Count Down / Up;
+  Time with a target in hours, minutes or seconds; or Count with a target and unit.
+- Optional **End Habit Condition**: **By Date** or **By Days**. The date is
+  inclusive, and the start date counts as day 1 (365 days from 2026-12-08 ends
+  on 2027-12-07). Turning the end-condition toggle off saves an unbounded habit. One-time tasks
+  keep their single task date and do not use an additional end condition.
+
+Publishing atomically creates
+an in-app invitation for every existing Auth account, including the administrator.
+Blocked accounts retain their invitation and can access it after unblocking.
+Accounts created after publication do not receive older invitations. Accounts created
+between draft creation and publication are included.
+
+Users open the notification bell at the top right of any module header, review details,
+and accept or reject. Below 768px, the bell opens a right-side drawer over the
+current module. The drawer scrolls independently, closes with its close button,
+Escape or the backdrop, and uses local pagination without changing module URL
+filters. Wider screens keep the `/notifications` page. Both use the same inbox
+and invitation actions. The mobile drawer was checked in isolated Chrome with
+synthetic invitations at 320px, 390px and 767px, plus the desktop link at 1024px.
+Checks passed for right-side placement, scrolling/acceptance, no horizontal
+overflow, preserved URL filters, pagination reset, Escape/close dismissal, focus
+return and empty/error states. Typecheck, affected lint, notification tests, the
+web production build and mobile export passed. These UI checks used mocked data;
+live Supabase/browser and physical-device interaction checks remain separate. Its badge shows the unread count and hides when there are
+no unread invitations; counts above 99 display as `99+`.
+Acceptance creates a separate personal habit with the published start date,
+schedule, unit and target, empty history, and no reminder enabled. Legacy
+invitations without a configured start date use the user's local acceptance date.
+Users can edit and complete their copy
+through the normal habit screens. Rejection stores the response without adding a
+habit. Responses are final. Repeated publication requests use the same draft ID and revision;
+concurrent acceptance creates one habit. Deleting an accepted habit does not reset
+the invitation or recreate the deleted copy.
+
+Deploy `apps/habit-tracker/supabase/migrations/20261208125238_habit_invitations.sql`,
+then `20261208131322_habit_invitation_settings.sql` and
+`20261208134823_habit_invitation_types.sql`, then
+`20261208142520_habit_invitation_end_condition.sql` and
+`20261208144015_habit_announcement_status.sql`, then
+`20261208145714_habit_invitation_response_counts.sql`, after the admin migrations
+and before releasing either app. The settings migration preserves existing
+invitations and normalizes legacy daily schedules to all seven weekdays.
+Both apps must point
+to the same intended Supabase project through their own environment configuration.
+This feature delivers in-app notifications, refreshed every 30 seconds while the
+app is visible and on focus; it does not send email or background push messages.
+Unread counts clear when a user opens the invitation details or responds.
+
+The new tables allow authenticated reads under recipient/admin policies, with no
+client table write grants. Authenticated invoker RPCs delegate to private functions
+that check live account status, admin membership or recipient ownership. Acceptance
+locks the recipient row and saves the habit and response in the same transaction.
+The private schema's existing inspection helpers remain unavailable to clients.
+The response-count RPC checks live admin membership and aggregates all invitation
+rows for one announcement in one database snapshot, without API page limits or
+additional recipient-table permissions. Counts represent current invitation rows;
+deleting a recipient account also removes their invitation through the existing
+foreign key. Reading a notification does not change its Pending response status.
+
+Run client tests with `pnpm --filter @habit-tracker/admin test` and
+`pnpm test:notifications`. Policy and concurrency tests use an **empty local-only**
+database named `habit_account_*` and the existing migration/bootstrap harness:
+
+```sh
+ADMIN_TEST_DATABASE_URL=postgresql://localhost/habit_account_notifications pnpm --filter @habit-tracker/admin test:notifications:database
+```
+
+Use Node 24 or another version supporting `node:module.registerHooks` for client
+tests. The SQL harness verifies authorization using real PostgreSQL roles; live
+Supabase Auth and browser/device interactions require separate preview checks.
+
+Local verification (2026-12-08): notification/admin client tests and existing
+account-isolation/mobile-sync regressions passed, as did the PostgreSQL
+14 policy/concurrency harness, app typechecks, affected lint checks, both web
+production builds, and the mobile static export. Supabase advisors could not
+connect to the non-TLS local harness; direct grant/RLS inspection and the SQL
+allow/deny assertions passed. All six habit/task invitation migrations were subsequently
+applied to the linked Habit Tracker Supabase project on 2026-12-08. Live migration
+history, settings columns, RLS policies and RPC/table grants were verified, hosted
+database types were regenerated, and both apps passed typechecks. Hosted advisors
+were run; existing project warnings remain outside this change. Live browser/device
+flow verification has not been performed. The extended SQL suite also checks all measurement
+modes, countdown/up timers, fixed start dates, monthly and specific-date schedules,
+independent recipient copies, request conflicts and invalid settings.
+
+The type split is also covered by client tests for scoped list requests/cache keys
+and single-date task payloads, plus SQL tests for task fan-out, retry safety,
+recipient-owned acceptance, task completion and task-only constraints. Browser and
+device interaction checks remain pending. End-condition coverage verifies inclusive
+By Date / By Days boundaries, disabled conditions, invalid ranges, specific-date
+limits, retry safety, and preserved settings on acceptance.
+
+Status verification (2026-12-08): the disposable PostgreSQL 14 suite stages the
+status migration after the legacy publication tests, then verifies private drafts,
+shared admin edits, immutable published rows, account/membership denial, optimistic
+revision conflicts, concurrent publication, edit/publish races, publish-time
+recipient snapshots and unchanged acceptance settings. Client tests cover separate
+save/publish payloads, form mapping, identity changes, malformed results and
+retryable errors. All 20 admin client tests and 8 notification tests passed, along
+with both app typechecks, admin lint and the admin production build. The status
+migration was pushed to the linked Supabase project. Live defaults, grants, RLS,
+publication consistency and the lock trigger were verified; hosted types were
+regenerated and both apps passed typechecks. Hosted advisors reported no warnings
+for the new feature objects. Browser/device interactions
+have not been verified.
+
+Response-count verification (2026-12-08): all 23 admin client tests passed. The
+PostgreSQL 14 disposable suite verifies zero-count drafts, more than 1000
+recipients, live acceptance/rejection transitions, idempotent responses, per-item
+and task separation, and ordinary/anonymous/blocked/revoked admin denial. Client
+checks cover exact totals, abort signals, identity changes, invalid/incomplete
+results and separate cache keys for lists versus response aggregates. Both app
+typechecks, admin lint and the admin production build passed. The response-count
+migration was pushed to the linked Supabase project, and a read-only check
+confirmed the live totals match invitation rows and permissions remain restricted.
+Hosted types were regenerated, both app typechecks passed, and advisors reported
+no warnings for the new response-count function. Browser interaction verification has not been performed.
+
 ## Run
 
 Install from the workspace root with `pnpm install --frozen-lockfile`. Create

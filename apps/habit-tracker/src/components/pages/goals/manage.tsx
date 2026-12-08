@@ -13,6 +13,7 @@ import type { Goal, GoalStatus } from '@/features/goals/types';
 import { cn } from '@/utils/cn';
 import { GoalDetailDrawer } from './_components/goal-detail-drawer';
 import { goalTones } from './_components/goal-tones';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 const statusLabels: Record<GoalStatus, string> = {
   idea: 'Idea',
@@ -57,7 +58,7 @@ export default function GoalsManagePage() {
       <header className="flex items-center justify-between px-1 py-1">
         <SidebarTrigger className="size-10 rounded-full border border-border bg-card text-foreground shadow-xs" />
         <h1 className="text-lg font-bold text-foreground">Goal List</h1>
-        <span className="size-10" aria-hidden="true" />
+        <PageHeaderActions />
       </header>
 
       {selectedGoalId && <QueryFeedback query={detail} />}

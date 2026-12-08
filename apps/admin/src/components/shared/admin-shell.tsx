@@ -4,12 +4,22 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Box, Flex, Text, Badge, Separator } from '@radix-ui/themes';
-import { LayoutDashboard, UsersRound, Mail, ScrollText, ShieldCheck } from 'lucide-react';
+import {
+  LayoutDashboard,
+  UsersRound,
+  Mail,
+  ScrollText,
+  ShieldCheck,
+  Sparkles,
+  ListChecks,
+} from 'lucide-react';
 import { SignOutButton } from './admin-provider';
 
 const links = [
   { href: '/', label: 'Overview', icon: LayoutDashboard },
   { href: '/accounts', label: 'Accounts', icon: UsersRound },
+  { href: '/habits/regular', label: 'Regular Habits', icon: Sparkles },
+  { href: '/habits/one-time', label: 'One-Time Tasks', icon: ListChecks },
   { href: '/messages', label: 'Contact messages', icon: Mail },
   { href: '/audit-log', label: 'Audit log', icon: ScrollText },
 ];

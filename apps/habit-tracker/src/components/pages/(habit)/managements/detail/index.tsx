@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 import { ConfirmationDialog } from '@/components/shared/dialog/confirmation-dialog';
 import { useRouter } from 'next/navigation';
 import { useHabitDetail } from '@/features/habits/services/list-queries';
@@ -110,7 +111,7 @@ export default function HabitDetail({ id }: { id: string }) {
           <ChevronLeft className="w-6 h-6 text-gray-400" />
         </button>
         <h1 className="text-xl font-bold text-foreground">Habit</h1>
-        <div className="flex gap-1">
+        <PageHeaderActions>
           <button
             aria-label="Edit habit"
             onClick={() => router.push(habitPath(habit.id, true))}
@@ -128,7 +129,7 @@ export default function HabitDetail({ id }: { id: string }) {
           >
             <Trash2 className="w-5 h-5 text-red-400" />
           </button>
-        </div>
+        </PageHeaderActions>
       </header>
 
       <div className="px-6 py-4 space-y-6">

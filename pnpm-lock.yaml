@@ -13,6 +13,9 @@ importers:
       '@habit-tracker/database-types':
         specifier: workspace:*
         version: link:../../packages/database-types
+      '@habit-tracker/habit-settings':
+        specifier: workspace:*
+        version: link:../../packages/habit-settings
       '@hookform/resolvers':
         specifier: ^3.10.0
         version: 3.10.0(react-hook-form@7.71.1(react@19.2.3))
@@ -104,6 +107,12 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.2.3)
+      '@habit-tracker/database-types':
+        specifier: workspace:*
+        version: link:../../packages/database-types
+      '@habit-tracker/habit-settings':
+        specifier: workspace:*
+        version: link:../../packages/habit-settings
       '@hookform/resolvers':
         specifier: ^3.10.0
         version: 3.10.0(react-hook-form@7.71.1(react@19.2.3))
@@ -333,6 +342,12 @@ importers:
         version: 5.9.3
 
   packages/database-types: {}
+
+  packages/habit-settings:
+    dependencies:
+      zod:
+        specifier: ^3.24.3
+        version: 3.25.76
 
 packages:
 

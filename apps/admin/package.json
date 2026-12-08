@@ -8,10 +8,12 @@
     "start": "next start --port 3003",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
+    "test:notifications:database": "node tests/habit-response-counts-database.mjs",
     "test": "node --import ./tests/register-typescript.mjs --test tests/*.test.mjs"
   },
   "dependencies": {
     "@habit-tracker/database-types": "workspace:*",
+    "@habit-tracker/habit-settings": "workspace:*",
     "@hookform/resolvers": "^3.10.0",
     "@radix-ui/themes": "^3.3.0",
     "@supabase/supabase-js": "^2.111.0",

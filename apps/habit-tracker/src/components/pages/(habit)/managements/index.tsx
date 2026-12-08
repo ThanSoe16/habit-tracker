@@ -1,4 +1,5 @@
 'use client';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 import { useHabitList } from '@/features/habits/services/list-queries';
 import { useHabitActions } from '@/features/habits/services/actions';
 import { habitPath } from '@/features/habits/utils/habit-path';
@@ -70,7 +71,7 @@ export default function MyHabitsPage({ defaultTab = 'habit' }: MyHabitsPageProps
           {defaultTab === 'task' ? 'One-Time Tasks' : 'Regular Habits'}
         </h1>
 
-        <div className="w-10 h-10" />
+        <PageHeaderActions />
       </header>
 
       {/* Habit List */}

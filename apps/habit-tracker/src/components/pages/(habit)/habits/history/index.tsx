@@ -1,4 +1,5 @@
 'use client';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
@@ -107,16 +108,18 @@ export default function HabitHistoryPage() {
 
           <h1 className="text-lg font-black tracking-tight">History</h1>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="size-10 rounded-full"
-            aria-label="Go to today"
-            onClick={() => router.push('/habits/today')}
-          >
-            <CalendarDays />
-          </Button>
+          <PageHeaderActions>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full"
+              aria-label="Go to today"
+              onClick={() => router.push('/habits/today')}
+            >
+              <CalendarDays />
+            </Button>
+          </PageHeaderActions>
         </header>
 
         <section className="grid grid-cols-3 gap-3">
