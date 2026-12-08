@@ -39,6 +39,12 @@ sql(
   SET app.legacy_owner_id = '${admin}';
 ` +
     readdirSync(migrations)
+      // Later suites stage these additions after exercising the legacy flow.
+      .filter(
+        (name) =>
+          !name.endsWith('_habit_announcement_status.sql') &&
+          !name.endsWith('_habit_invitation_response_counts.sql'),
+      )
       .sort()
       .map((name) => readFileSync(new URL(name, migrations), 'utf8'))
       .join('\n'),

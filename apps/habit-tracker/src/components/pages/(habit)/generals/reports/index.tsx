@@ -1,4 +1,5 @@
 'use client';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 import { useState } from 'react';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -103,7 +104,7 @@ export default function ReportsPage() {
             Reports & Insights
           </h1>
 
-          <div className="w-10 h-10" />
+          <PageHeaderActions />
         </header>
 
         {/* TIME RANGE SELECTOR PILLS */}

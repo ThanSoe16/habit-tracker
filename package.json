@@ -41,6 +41,7 @@
     "ios:build": "pnpm --filter habit-tracker ios:build",
     "test:native": "pnpm --filter habit-tracker test:native",
     "test:data-access": "pnpm --filter habit-tracker test:data-access",
+    "test:notifications": "pnpm --filter habit-tracker test:notifications",
     "test:settings": "pnpm --filter habit-tracker test:settings",
     "typecheck": "pnpm --filter habit-tracker typecheck",
     "lint:all": "pnpm -r lint",

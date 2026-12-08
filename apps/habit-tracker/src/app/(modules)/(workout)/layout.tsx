@@ -6,6 +6,7 @@ import { cn } from '@/utils/cn';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { WorkoutAppSidebar } from '@/components/pages/(workout)/_components/workout-sidebar';
 import { Dumbbell } from 'lucide-react';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 export default function WorkoutLayout({ children }: { children: React.ReactNode }) {
   const isSettings = useAppPathname().endsWith('/settings');
@@ -36,7 +37,7 @@ export default function WorkoutLayout({ children }: { children: React.ReactNode 
                   {'Gym & Fitness Split'} <Dumbbell className="w-5 h-5 text-primary" />
                 </h1>
 
-                <div className="w-10 h-10" />
+                <PageHeaderActions />
               </header>
             )}
             {children}

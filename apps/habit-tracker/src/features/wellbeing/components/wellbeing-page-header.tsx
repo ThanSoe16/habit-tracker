@@ -3,6 +3,7 @@ import { useAppPathname } from '@/hooks/use-app-pathname';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { SettingsPageHeader } from '@/components/shared/settings/settings-page-header';
 import { DIGITAL_WELLBEING_ROUTES } from '../constants/routes';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 export function WellbeingPageHeader() {
   const pathname = useAppPathname();
@@ -36,7 +37,7 @@ export function WellbeingPageHeader() {
           <p className="text-[10px] text-muted-foreground">Digital Wellbeing</p>
         </div>
       </div>
-      <div className="size-10" />
+      <PageHeaderActions />
     </header>
   );
 }

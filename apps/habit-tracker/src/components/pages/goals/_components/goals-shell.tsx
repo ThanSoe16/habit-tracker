@@ -1,7 +1,5 @@
 'use client';
 import { useAppPathname } from '@/hooks/use-app-pathname';
-import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { useSettingsSync } from '@/features/settings/sync-status';
@@ -11,6 +9,7 @@ import { GoalsAppSidebar } from './goals-sidebar';
 import { isNativeApp } from '@/lib/native/runtime';
 import { NativeSyncControl } from './native-sync-control';
 import { SettingsPageHeader } from '@/components/shared/settings/settings-page-header';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 function getHeader(pathname: string) {
   if (pathname.startsWith('/goals/manage')) {
@@ -35,12 +34,10 @@ export function GoalsShell({
   children: React.ReactNode;
   sidebar?: React.ReactNode;
 }) {
-  const router = useRouter();
   const pathname = useAppPathname();
   const goalsSync = useSettingsSync((state) => state.goals);
   const goalsReady = useGoalsStore((state) => state.ready);
   const header = getHeader(pathname);
-  const showCreateAction = !pathname.startsWith('/goals/create');
   const isHome = pathname === '/goals';
   const isSettings = pathname.startsWith('/goals/settings');
   const hasPageHeader =
@@ -89,21 +86,7 @@ export function GoalsShell({
                       </p>
                     )}
                   </div>
-                  {showCreateAction ? (
-                    <Button
-                      type="button"
-                      onClick={() => router.push('/goals/create')}
-                      title="Create goal"
-                      aria-label="Create goal"
-                      variant={isHome ? 'ghost' : 'default'}
-                      size="icon-lg"
-                      className="size-10 rounded-full"
-                    >
-                      <Plus className="size-5" strokeWidth={2.5} />
-                    </Button>
-                  ) : (
-                    <div className="size-10" aria-hidden="true" />
-                  )}
+                  <PageHeaderActions />
                 </header>
               )
             )}

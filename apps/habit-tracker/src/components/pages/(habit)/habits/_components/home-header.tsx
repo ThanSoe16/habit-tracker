@@ -1,16 +1,13 @@
 'use client';
 
-import { Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
 import { SidebarTrigger } from '@/components/ui/sidebar';
+import { PageHeaderActions } from '@/components/shared/page-header-actions';
 
 interface HomeHeaderProps {
   formattedDate: string;
 }
 
 export function HomeHeader({ formattedDate }: HomeHeaderProps) {
-  const router = useRouter();
-
   return (
     <header className="flex justify-between items-center px-1 py-1">
       {/* Shadcn Sidebar Trigger */}
@@ -21,17 +18,7 @@ export function HomeHeader({ formattedDate }: HomeHeaderProps) {
         {formattedDate || 'Today'}
       </h1>
 
-      {/* Right Actions: Plus Button */}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => router.push('/managements/create')}
-          title="Create Habit"
-          className="w-10 h-10 rounded-full bg-primary text-primary-foreground shadow-xs flex items-center justify-center hover:bg-primary/90 transition-colors"
-        >
-          <Plus className="w-5 h-5" strokeWidth={2.5} />
-        </button>
-      </div>
+      <PageHeaderActions />
     </header>
   );
 }
