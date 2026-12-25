@@ -38,6 +38,8 @@ test('bundled URLs select the same stores and data scopes after a reload', () =>
   }
   assert.deepEqual(routeStoreTargets('/managements/plan/'), ['gym']);
   assert.equal(gymScopeForRoute('/workout/today/'), 'session');
+  assert.equal(gymScopeForRoute('/workout-generals/settings'), 'session');
+  assert.equal(gymScopeForRoute('/workout/weight-progress'), 'settings');
   assert.deepEqual(budgetGroupsForRoute('/budget/savings/'), ['wallets', 'settings']);
 });
 

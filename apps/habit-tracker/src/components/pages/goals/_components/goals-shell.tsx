@@ -1,8 +1,6 @@
 'use client';
 import { useAppPathname } from '@/hooks/use-app-pathname';
-import { Button } from '@/components/ui/button';
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
-import { useSettingsSync } from '@/features/settings/sync-status';
 import { useGoalsStore } from '@/features/goals/store/use-goals-store';
 import { cn } from '@/utils/cn';
 import { GoalsAppSidebar } from './goals-sidebar';
@@ -35,7 +33,6 @@ export function GoalsShell({
   sidebar?: React.ReactNode;
 }) {
   const pathname = useAppPathname();
-  const goalsSync = useSettingsSync((state) => state.goals);
   const goalsReady = useGoalsStore((state) => state.ready);
   const header = getHeader(pathname);
   const isHome = pathname === '/goals';
@@ -92,17 +89,6 @@ export function GoalsShell({
             )}
 
             {isNativeApp && <NativeSyncControl alwaysVisible={isSettings} />}
-            {!isNativeApp && goalsSync.status === 'error' && (
-              <div
-                role="alert"
-                className="flex items-center justify-between gap-3 rounded-md border border-destructive/30 px-3 py-2 text-sm text-destructive"
-              >
-                <span>{goalsSync.error}</span>
-                <Button type="button" size="sm" variant="outline" onClick={goalsSync.retry}>
-                  Retry
-                </Button>
-              </div>
-            )}
             {goalsReady ? (
               children
             ) : (

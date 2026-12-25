@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import dynamic from 'next/dynamic';
-import { cn } from '@/utils/cn';
+import { HomeFilterButton } from './_components/home-filter-button';
 
 import { HabitList } from './_components/habit-list';
 import { startOfMonth, endOfMonth, eachDayOfInterval, format, isSameDay } from 'date-fns';
@@ -105,18 +105,12 @@ export default function Home({ initialViewMode = 'today' }: HomePageProps) {
               <div className="flex items-center justify-between">
                 <div className="flex gap-2">
                   {(['all', 'pending', 'completed'] as const).map((f) => (
-                    <button
+                    <HomeFilterButton
                       key={f}
+                      label={f}
+                      selected={filter === f}
                       onClick={() => setFilter(f)}
-                      className={cn(
-                        'px-3.5 py-1.5 rounded-full text-xs font-bold capitalize transition-transform border',
-                        filter === f
-                          ? 'bg-zinc-900 text-white border-zinc-900 shadow-xs'
-                          : 'bg-white dark:bg-zinc-800 text-gray-500 border-gray-200/80 dark:border-zinc-700 hover:bg-gray-50',
-                      )}
-                    >
-                      {f}
-                    </button>
+                    />
                   ))}
                 </div>
               </div>

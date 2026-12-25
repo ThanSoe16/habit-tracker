@@ -1,6 +1,6 @@
 'use client';
 
-import { SettingsSaveStatus, SettingsSwitch } from '@/components/settings/settings-controls';
+import { SettingsSwitch } from '@/components/settings/settings-controls';
 import { Monitor, Moon, Palette, Rows3, Sparkles, Sun } from 'lucide-react';
 import { AccentColor, InterfaceDensity, Theme, useUserStore } from '@/store/use-user-store';
 import { Button } from '@/components/ui/button';
@@ -67,7 +67,6 @@ export function AppearanceDrawerModal({ isOpen, onOpenChange }: AppearanceDrawer
 
         <div className="overflow-y-auto px-4 pb-2">
           <FieldGroup>
-            <SettingsSaveStatus />
             <Field>
               <FieldContent>
                 <FieldTitle>Color mode</FieldTitle>

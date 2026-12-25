@@ -23,8 +23,8 @@ export function GymHistory() {
     });
   const [selectedLog, setSelectedLog] = useState<WorkoutLog | null>(null);
   const logEntries = query.data?.pages.flatMap((page) => page.rows) ?? [];
-  const totalWorkouts = summary.data?.workouts ?? 0;
-  const totalSetsDone = summary.data?.sets ?? 0;
+  const totals = summary.data;
+  const unavailable = summary.isPending ? '…' : '—';
 
   return (
     <div className="space-y-4">
@@ -39,7 +39,7 @@ export function GymHistory() {
               Completed Workouts
             </span>
             <span className="text-xl font-black text-gray-900 dark:text-white">
-              {totalWorkouts}
+              {totals?.workouts ?? unavailable}
             </span>
           </div>
         </div>
@@ -53,16 +53,18 @@ export function GymHistory() {
               Total Sets Done
             </span>
             <span className="text-xl font-black text-gray-900 dark:text-white">
-              {totalSetsDone}
+              {totals?.sets ?? unavailable}
             </span>
           </div>
         </div>
       </div>
 
+      <QueryFeedback query={summary} label="workout totals" />
+
       {/* Workout History List */}
       <div className="bg-white dark:bg-zinc-900 rounded-3xl p-4 border border-gray-100 dark:border-zinc-800 shadow-sm space-y-3">
         <h4 className="text-xs font-bold text-gray-400 uppercase tracking-wider px-1">
-          Workout History Log ({logEntries.length})
+          Workout History Log ({query.data?.pages[0]?.total ?? unavailable})
         </h4>
 
         {logEntries.length === 0 ? (
@@ -183,7 +185,6 @@ export function GymHistory() {
         </div>
       )}
       <InfiniteListEnd query={query} />
-      <QueryFeedback query={summary} label="workout totals" />
     </div>
   );
 }

@@ -71,7 +71,7 @@ export function GymAppSidebar({ activeTab = 'today', onSelectTab }: GymSidebarPr
         },
         {
           id: 'plan',
-          label: '7-Day Plan',
+          label: 'Workout Plan',
           icon: Calendar,
           action: () => {
             if (onSelectTab) onSelectTab('plan');

@@ -277,24 +277,6 @@ export const EXERCISE_GUIDES: Record<string, ExerciseGuide> = {
       'Focus on pulling with back of shoulders, not squeezing shoulder blades completely.',
     ],
   },
-  'Preacher Bicep Curl': {
-    name: 'Preacher Bicep Curl',
-    category: 'Arms',
-    targetMuscles: ['Biceps (Short Head)', 'Brachialis'],
-    equipment: 'Preacher Bench + EZ Bar or Dumbbells',
-    difficulty: 'Beginner',
-    summary: 'Eliminates body momentum to strictly isolate and peak bicep muscles.',
-    steps: [
-      'Sit at preacher bench, resting upper arms securely against arm pad.',
-      'Grip bar with underhand grip and lower bar down until arms are nearly straight.',
-      'Curl bar upward toward shoulders, squeezing biceps hard at top peak.',
-      'Lower weight slowly back down along pad under strict control.',
-    ],
-    proTips: [
-      'Keep armpits snug against top of bench pad.',
-      'Don’t fully snap or lock out elbows at bottom to protect tendons.',
-    ],
-  },
   'Triceps Pushdown': {
     name: 'Triceps Pushdown',
     category: 'Arms',

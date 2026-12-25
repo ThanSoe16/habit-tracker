@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sidebar';
 import {
   Calendar,
+  CalendarRange,
   BarChart2,
   TrendingUp,
   History,
@@ -153,6 +154,16 @@ export function HabitAppSidebar({ onSelectViewMode }: HabitSidebarProps) {
     {
       title: 'GENERAL',
       items: [
+        {
+          id: 'review',
+          label: 'Weekly Review',
+          icon: CalendarRange,
+          action: () => {
+            router.push('/review');
+            setOpenMobile(false);
+          },
+          isActive: pathname === '/review',
+        },
         {
           id: 'goals',
           label: 'Goals',

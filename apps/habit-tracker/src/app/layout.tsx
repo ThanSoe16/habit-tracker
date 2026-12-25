@@ -66,6 +66,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { DailyReminderProvider } from '@/components/providers/daily-reminder-provider';
 import { SupabaseSyncProvider } from '@/components/providers/supabase-sync-provider';
 import { ThemeProvider } from '@/components/providers/theme-provider';
+import { SettingsSyncToasts } from '@/components/settings/settings-sync-toasts';
 import { Toaster } from 'sonner';
 
 export default function RootLayout({
@@ -82,6 +83,7 @@ export default function RootLayout({
               <DailyReminderProvider>{children}</DailyReminderProvider>
             </ThemeProvider>
           </SupabaseSyncProvider>
+          <SettingsSyncToasts />
           <Toaster position="top-center" richColors closeButton />
         </NuqsAdapter>
       </body>

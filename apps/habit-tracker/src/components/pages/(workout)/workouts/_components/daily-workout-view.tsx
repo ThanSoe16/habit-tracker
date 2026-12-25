@@ -1,4 +1,6 @@
 'use client';
+import { isCycleRest, cycleIndex } from '@/features/gym/store/schedule';
+import Link from 'next/link';
 import { useWorkoutLog } from '@/features/gym/services/queries';
 
 import { useState, useRef } from 'react';
@@ -23,7 +25,8 @@ interface DailyWorkoutViewProps {
 export function DailyWorkoutView({ date = new Date(), ...props }: DailyWorkoutViewProps) {
   const dateStr = getLocalDateString(date);
   const query = useWorkoutLog(dateStr);
-  if (query.isPending) return <p role="status">Loading workout...</p>;
+  const loaded = useGymStore((state) => state.isLoaded);
+  if (query.isPending || !loaded) return <p role="status">Loading workout...</p>;
   if (query.isError)
     return (
       <Button variant="outline" onClick={() => void query.refetch()}>
@@ -57,6 +60,7 @@ function WorkoutSession({
       gymSettings: state.gymSettings,
       history: state.history[dateStr],
       weeklyPlan: state.weeklyPlan,
+      lastCycleDay: state.lastCycleDay,
     })),
   );
   const [notesDraft, setNotesDraft] = useState<string>();
@@ -73,13 +77,14 @@ function WorkoutSession({
   const notes = notesDraft ?? log?.notes ?? '';
   const canEdit = !!log?.startedAt && !log.completed && !pending;
 
-  const saveSession = async (action: 'start' | 'finish') => {
+  const saveSession = async (action: 'start' | 'finish' | 'rest') => {
     if (saving.current) return;
     saving.current = true;
     setPending(true);
     setSaveError(null);
     try {
-      if (action === 'start') {
+      if (action === 'rest') await useGymStore.getState().finishRestDay(dateStr);
+      else if (action === 'start') {
         await startWorkout(dateStr);
       } else {
         await finishWorkout(dateStr, notes);
@@ -94,6 +99,7 @@ function WorkoutSession({
     }
   };
 
+  const nextDay = useGymStore(cycleIndex) + 1;
   if (!log || log.exercises.length === 0) {
     return (
       <div className="bg-white dark:bg-zinc-900 rounded-3xl p-8 border border-gray-100 dark:border-zinc-800 text-center shadow-sm space-y-4">
@@ -105,15 +111,34 @@ function WorkoutSession({
             {log?.dayTitle || 'Rest Day'}
           </h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto">
-            No planned exercises for today in your 7-day split. Take a rest or configure your plan!
+            {log && isCycleRest(log)
+              ? log.completed
+                ? `Rest day complete. Next up is Day ${nextDay}.`
+                : 'Finish your rest day to advance the cycle.'
+              : 'No exercises planned for today.'}
           </p>
         </div>
+        {log && isCycleRest(log) && !log.completed && (
+          <Button disabled={pending} onClick={() => void saveSession('rest')}>
+            {pending ? 'Saving…' : 'Finish rest day'}
+          </Button>
+        )}
+        {saveError && (
+          <p role="alert" className="text-destructive">
+            {saveError}
+          </p>
+        )}
+        {log?.cycle && !isCycleRest(log) && (
+          <Link className="block text-sm font-bold text-primary" href="/managements/plan">
+            Add exercises to Day {log.dayIndex + 1}
+          </Link>
+        )}
         {onGoToPlanEditor && (
           <button
             onClick={onGoToPlanEditor}
             className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold shadow-lg shadow-blue-500/20 transition-all"
           >
-            Customize 7-Day Plan
+            Customize plan
           </button>
         )}
       </div>
@@ -139,6 +164,7 @@ function WorkoutSession({
             className="text-[11px] font-extrabold uppercase tracking-wider text-blue-100 bg-white/15 px-3 py-1 rounded-full backdrop-blur-sm truncate max-w-[65%]"
             title={log.dayTitle}
           >
+            {log.cycle && `Day ${log.dayIndex + 1} · `}
             {log.dayTitle}
           </span>
           <span className="text-xs font-semibold text-blue-100 flex items-center gap-1 shrink-0 whitespace-nowrap">
@@ -249,7 +275,13 @@ function WorkoutSession({
             className="h-12 w-full rounded-2xl font-bold"
           >
             <Trophy className="size-4" />
-            {pending ? 'Saving…' : log.completed ? 'Update notes' : 'Complete workout'}
+            {pending
+              ? 'Saving…'
+              : log.completed
+                ? 'Update notes'
+                : log.cycle
+                  ? 'Finish workout'
+                  : 'Complete workout'}
           </Button>
         )}
       </div>

@@ -24,10 +24,12 @@ import {
   DEFAULT_INITIAL_PLAN,
 } from '@/features/gym/store/presets';
 import { syncUncompletedLogsWithPlan } from '@/features/gym/store/workout-plan-sync';
+import { activePlan, scheduledDay, isCycleRest, workoutCount } from '@/features/gym/store/schedule';
 import { reorderPlanExercises } from '@/features/gym/store/reorder-plan-exercises';
 import {
   DEFAULT_GYM_SETTINGS,
   type Exercise,
+  type PlanDay,
   type PlanExercise,
   type WorkoutLog,
 } from '@/features/gym/store/model';
@@ -39,7 +41,25 @@ const gymSettingsQueue = createSaveQueue(gymService.saveGymSettings, (status, er
   reportSettingsSync('workout', status, () => gymSettingsQueue.retry(), error),
 );
 
+function cycleExerciseChanges(state: GymStore, edit: (plan: PlanDay[]) => PlanDay[]) {
+  const { gymSettings } = state;
+  return gymSettings.cyclePlan
+    ? { gymSettings: { ...gymSettings, cyclePlan: edit(gymSettings.cyclePlan) } }
+    : {};
+}
+
+function planChanges(
+  state: GymStore,
+  days: GymStore['weeklyPlan'],
+  history = syncUncompletedLogsWithPlan(days, state.history, state.gymSettings.rotating),
+) {
+  if (!state.gymSettings.rotating) return { weeklyPlan: days, history };
+  const gymSettings = { ...state.gymSettings, cyclePlan: days };
+  return { gymSettings, history };
+}
+
 export const useGymStore = create<GymStore>()((set, get) => ({
+  lastCycleDay: undefined,
   weeklyPlan: DEFAULT_INITIAL_PLAN,
   customExercises: [],
   history: {},
@@ -51,6 +71,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   fetchFromSupabase: async (scope) => {
     const accountRevision = identityRevision();
     const settingsRevision = gymSettingsQueue.revision;
+    const lastAtFetch = get().lastCycleDay;
     const historyAtFetch = get().history;
     try {
       const remotePlans =
@@ -66,6 +87,12 @@ export const useGymStore = create<GymStore>()((set, get) => ({
       const remoteHistory = !scope ? await gymService.fetchWorkoutLogs() : get().history;
       assertIdentityRevision(accountRevision);
       const remoteSettings = await gymService.fetchGymSettings();
+      assertIdentityRevision(accountRevision);
+      const lastCycleDay =
+        (!scope || scope === 'plans' || scope === 'session') &&
+        (remoteSettings?.cyclePlan || get().gymSettings.cyclePlan)
+          ? await gymService.latestCycleDay()
+          : lastAtFetch;
       assertIdentityRevision(accountRevision);
       const remoteMetrics = !scope
         ? await gymBodyMetricsService.fetchLogs()
@@ -96,6 +123,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
       applyRemoteGymState(() => {
         set({
           weeklyPlan: remotePlans.length > 0 ? remotePlans : DEFAULT_INITIAL_PLAN,
+          lastCycleDay: get().lastCycleDay === lastAtFetch ? lastCycleDay : get().lastCycleDay,
           customExercises: remoteCustomEx,
           history,
           gymSettings: {
@@ -154,7 +182,6 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   updateGymSettings: (updates) => {
     set((state) => {
       const newSettings = { ...state.gymSettings, ...updates };
-      gymSettingsQueue.save(newSettings);
       return { gymSettings: newSettings };
     });
   },
@@ -162,7 +189,6 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   setWeightGoal: (updates) => {
     set((state) => {
       const newSettings = { ...state.gymSettings, ...updates };
-      gymSettingsQueue.save(newSettings);
       return { gymSettings: newSettings };
     });
   },
@@ -170,7 +196,6 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   setHydrationGoal: (goalMl) => {
     set((state) => {
       const newSettings = { ...state.gymSettings, hydrationGoalMl: goalMl };
-      gymSettingsQueue.save(newSettings);
       return { gymSettings: newSettings };
     });
   },
@@ -181,7 +206,6 @@ export const useGymStore = create<GymStore>()((set, get) => ({
       const updated = Math.max(0, current + deltaMl);
       const newLogs = { ...state.gymSettings.dailyHydrationLogs, [dateStr]: updated };
       const newSettings = { ...state.gymSettings, dailyHydrationLogs: newLogs };
-      gymSettingsQueue.save(newSettings);
       return { gymSettings: newSettings };
     });
   },
@@ -190,7 +214,6 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     set((state) => {
       const newLogs = { ...state.gymSettings.dailyHydrationLogs, [dateStr]: totalMl };
       const newSettings = { ...state.gymSettings, dailyHydrationLogs: newLogs };
-      gymSettingsQueue.save(newSettings);
       return { gymSettings: newSettings };
     });
   },
@@ -199,25 +222,19 @@ export const useGymStore = create<GymStore>()((set, get) => ({
 
   updateDayTitle: (dayIndex, title) => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === dayIndex ? { ...day, title } : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   toggleRestDay: (dayIndex) => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === dayIndex ? { ...day, isRestDay: !day.isRestDay } : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
@@ -233,7 +250,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     };
 
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === dayIndex
           ? {
               ...day,
@@ -242,16 +259,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   removeExerciseFromDay: (dayIndex, planExerciseId) => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === dayIndex
           ? {
               ...day,
@@ -259,23 +273,27 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   reorderExercisesInDay: (dayIndex, activeId, overId) => {
-    set(
-      (state) =>
-        reorderPlanExercises(state.weeklyPlan, state.history, dayIndex, activeId, overId) ?? state,
-    );
+    set((state) => {
+      const result = reorderPlanExercises(
+        activePlan(state),
+        state.history,
+        dayIndex,
+        activeId,
+        overId,
+        state.gymSettings.rotating,
+      );
+      return result ? planChanges(state, result.weeklyPlan, result.history) : state;
+    });
   },
 
   updatePlanExercise: (dayIndex, planExerciseId, updates) => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === dayIndex
           ? {
               ...day,
@@ -285,10 +303,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
@@ -312,23 +327,25 @@ export const useGymStore = create<GymStore>()((set, get) => ({
       const updatedCustom = state.customExercises.map((ex) =>
         ex.id === id ? { ...ex, ...updates } : ex,
       );
-      const updatedPlan = state.weeklyPlan.map((day) => ({
-        ...day,
-        exercises: day.exercises.map((e) =>
-          e.exerciseId === id || e.id === id
-            ? {
-                ...e,
-                name: updates.name ?? e.name,
-                category: updates.category ?? e.category,
-                targetSets: updates.defaultSets ?? e.targetSets,
-                targetReps: updates.defaultReps ?? e.targetReps,
-              }
-            : e,
-        ),
-      }));
+      const updatePlan = (days: PlanDay[]) =>
+        days.map((day) => ({
+          ...day,
+          exercises: day.exercises.map((e) =>
+            e.exerciseId === id || e.id === id
+              ? {
+                  ...e,
+                  name: updates.name ?? e.name,
+                  category: updates.category ?? e.category,
+                  targetSets: updates.defaultSets ?? e.targetSets,
+                  targetReps: updates.defaultReps ?? e.targetReps,
+                }
+              : e,
+          ),
+        }));
       return {
         customExercises: updatedCustom,
-        weeklyPlan: updatedPlan,
+        weeklyPlan: updatePlan(state.weeklyPlan),
+        ...cycleExerciseChanges(state, updatePlan),
       };
     });
     const updated = get().customExercises.find((ex) => ex.id === id);
@@ -336,19 +353,22 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   },
 
   deleteCustomExercise: (id) => {
+    const remove = (days: PlanDay[]) =>
+      days.map((day) => ({
+        ...day,
+        exercises: day.exercises.filter((ex) => ex.exerciseId !== id && ex.id !== id),
+      }));
     set((state) => ({
       customExercises: state.customExercises.filter((ex) => ex.id !== id),
-      weeklyPlan: state.weeklyPlan.map((day) => ({
-        ...day,
-        exercises: day.exercises.filter((e) => e.exerciseId !== id && e.id !== id),
-      })),
+      weeklyPlan: remove(state.weeklyPlan),
+      ...cycleExerciseChanges(state, remove),
     }));
     gymService.deleteCustomExercise(id);
   },
 
   applyDefaultDay1Routine: () => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === 0
           ? {
               ...day,
@@ -358,16 +378,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   applyDefaultDay2Routine: () => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === 1
           ? {
               ...day,
@@ -377,16 +394,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   applyDefaultDay3Routine: () => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === 2
           ? {
               ...day,
@@ -396,16 +410,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   applyDefaultDay5Routine: () => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === 4
           ? {
               ...day,
@@ -415,16 +426,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
   applyDefaultDay6Routine: () => {
     set((state) => {
-      const newPlan = state.weeklyPlan.map((day) =>
+      const newPlan = activePlan(state).map((day) =>
         day.dayIndex === 5
           ? {
               ...day,
@@ -434,10 +442,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             }
           : day,
       );
-      return {
-        weeklyPlan: newPlan,
-        history: syncUncompletedLogsWithPlan(newPlan, state.history),
-      };
+      return planChanges(state, newPlan);
     });
   },
 
@@ -453,13 +458,16 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     const existing = state.history[dateStr];
     if (existing) return existing;
 
-    const dateObj = new Date(dateStr + 'T00:00:00');
-    const jsDay = dateObj.getDay();
-    const mappedDayIndex = jsDay === 0 ? 6 : jsDay - 1;
-    const dayPlan = state.weeklyPlan[mappedDayIndex] || state.weeklyPlan[0];
+    const mappedDayIndex = scheduledDay(state, dateStr);
+    const days = activePlan(state);
+    const dayPlan = days[mappedDayIndex];
+    const schedule = state.gymSettings.rotating
+      ? { cycle: true, cycleWorkouts: workoutCount(days) }
+      : {};
 
     if (!dayPlan || dayPlan.isRestDay) {
       return {
+        ...schedule,
         id: `rest-${dateStr}`,
         date: dateStr,
         dayIndex: mappedDayIndex,
@@ -470,6 +478,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     }
 
     return {
+      ...schedule,
       id: `temp-${dateStr}`,
       date: dateStr,
       dayIndex: dayPlan.dayIndex,
@@ -484,6 +493,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
         completedSets: 0,
         targetReps: ex.targetReps,
         weight: ex.weight,
+        setsDetails: ex.setsDetails,
         completed: false,
       })),
     };
@@ -491,14 +501,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
 
   initializeWorkoutLogForDate: (dateStr, dayIndex) => {
     const state = get();
-    const dateObj = new Date(dateStr + 'T00:00:00');
-    const jsDay = dateObj.getDay();
-    const mappedDayIndex = dayIndex !== undefined ? dayIndex : jsDay === 0 ? 6 : jsDay - 1;
-    const dayPlan = state.weeklyPlan[mappedDayIndex] || state.weeklyPlan[0];
+    const mappedDayIndex = dayIndex ?? scheduledDay(state, dateStr);
+    const plan = activePlan(state);
+    const dayPlan = plan[mappedDayIndex] ?? plan[0];
 
     const existingLog = state.history[dateStr];
     if (existingLog) {
-      if (!existingLog.completed) {
+      if (!existingLog.completed && !!existingLog.cycle === !!state.gymSettings.rotating) {
         const updatedExercises = dayPlan.exercises.map((ex) => {
           const prevEx = existingLog.exercises.find(
             (e) => e.id === ex.id || e.exerciseId === ex.exerciseId,
@@ -512,6 +521,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
             completedSets: prevEx ? Math.min(prevEx.completedSets, ex.targetSets) : 0,
             targetReps: ex.targetReps,
             weight: ex.weight,
+            setsDetails: ex.setsDetails,
             completed: prevEx ? prevEx.completed : false,
           };
         });
@@ -536,6 +546,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     }
 
     const initialLog: WorkoutLog = {
+      ...(state.gymSettings.rotating ? { cycle: true, cycleWorkouts: workoutCount(plan) } : {}),
       id: crypto.randomUUID(),
       date: dateStr,
       dayIndex: dayPlan.dayIndex,
@@ -550,6 +561,7 @@ export const useGymStore = create<GymStore>()((set, get) => ({
         completedSets: 0,
         targetReps: ex.targetReps,
         weight: ex.weight,
+        setsDetails: ex.setsDetails,
         completed: false,
       })),
     };
@@ -562,6 +574,33 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     }));
 
     return initialLog;
+  },
+
+  finishRestDay: async (dateStr) => {
+    const state = get();
+    const log = state.getWorkoutLogForDate(dateStr);
+    if (
+      !log?.cycle ||
+      !isCycleRest(log) ||
+      log.completed ||
+      log.exercises.length ||
+      (state.lastCycleDay && dateStr <= state.lastCycleDay.date)
+    )
+      return;
+    const revision = identityRevision();
+    const saved = await saveWorkoutLog(dateStr, {
+      ...log,
+      id: crypto.randomUUID(),
+      completed: true,
+      completedAt: new Date().toISOString(),
+    });
+    assertIdentityRevision(revision);
+    applyRemoteGymState(() =>
+      set((state) => ({
+        history: { ...state.history, [dateStr]: saved },
+        lastCycleDay: saved,
+      })),
+    );
   },
 
   startWorkout: async (dateStr) => {
@@ -648,7 +687,13 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     });
     assertIdentityRevision(revision);
     applyRemoteGymState(() =>
-      set((state) => ({ history: { ...state.history, [dateStr]: saved } })),
+      set((state) => ({
+        history: { ...state.history, [dateStr]: saved },
+        lastCycleDay:
+          saved.cycle && (!state.lastCycleDay || dateStr > state.lastCycleDay.date)
+            ? saved
+            : state.lastCycleDay,
+      })),
     );
   },
 
@@ -664,6 +709,10 @@ export const useGymStore = create<GymStore>()((set, get) => ({
 
 useGymStore.subscribe((state, previousState) => {
   if (isApplyingRemoteGymState() || isPartitioningStores()) return;
+
+  if (state.gymSettings !== previousState.gymSettings) {
+    gymSettingsQueue.save(state.gymSettings);
+  }
 
   if (state.weeklyPlan !== previousState.weeklyPlan) {
     const previousPlans = new Map(previousState.weeklyPlan.map((plan) => [plan.dayIndex, plan]));

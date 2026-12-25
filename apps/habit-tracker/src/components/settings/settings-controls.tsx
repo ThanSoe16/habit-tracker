@@ -1,16 +1,14 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import { CheckCircle2, Cloud, CloudOff, LoaderCircle, RefreshCw, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { Flex } from '@radix-ui/themes';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import {
   SettingsSectionHeader,
   type SettingsSectionHeaderProps,
 } from '@/components/shared/settings/settings-section-header';
 import { SettingsAction } from '@/components/shared/settings/settings-action';
-import { cn } from '@/utils/cn';
 import {
   Field,
   FieldContent,
@@ -21,7 +19,6 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useSettingsSync, type SettingsScope } from '@/features/settings/sync-status';
 
 export function SettingsSection({
   title,
@@ -118,54 +115,6 @@ export function SettingsChoice<T extends string>({
         ))}
       </ToggleGroup>
     </Field>
-  );
-}
-
-export function SettingsSaveStatus({ scope = 'profile' }: { scope?: SettingsScope }) {
-  const sync = useSettingsSync((state) => state[scope]);
-  const Icon =
-    sync.status === 'error'
-      ? CloudOff
-      : sync.status === 'saving'
-        ? LoaderCircle
-        : sync.status === 'saved'
-          ? CheckCircle2
-          : Cloud;
-  return (
-    <Flex
-      align="center"
-      justify="between"
-      gap="3"
-      className="rounded-xl border border-border bg-muted/20 px-3 py-2.5 text-xs text-muted-foreground"
-      role="status"
-      aria-live="polite"
-    >
-      <Flex align="center" gap="2">
-        <Icon
-          aria-hidden="true"
-          className={cn(
-            'size-4 shrink-0',
-            sync.status === 'saving' && 'animate-spin motion-reduce:animate-none',
-            sync.status === 'error' && 'text-destructive',
-          )}
-        />
-        <span>
-          {sync.status === 'error'
-            ? `Changes could not sync. ${sync.error ?? ''}`
-            : sync.status === 'saving'
-              ? 'Saving changes…'
-              : sync.status === 'saved'
-                ? 'All changes saved.'
-                : 'Preferences save automatically.'}
-        </span>
-      </Flex>
-      {sync.status === 'error' && (
-        <Button variant="outline" size="sm" onClick={sync.retry}>
-          <RefreshCw data-icon="inline-start" />
-          Retry
-        </Button>
-      )}
-    </Flex>
   );
 }
 

@@ -72,13 +72,6 @@ export const PRESET_EXERCISES: Exercise[] = [
 
   // Back
   {
-    id: 'ex-41',
-    name: 'Reverse Fly (Rear Delts)',
-    category: 'Back',
-    defaultSets: 3,
-    defaultReps: '12-15',
-  },
-  {
     id: 'ex-6',
     name: 'Pull-ups / Lat Pulldown',
     category: 'Back',
@@ -109,30 +102,6 @@ export const PRESET_EXERCISES: Exercise[] = [
   { id: 'ex-13', name: 'Leg Extension', category: 'Legs', defaultSets: 3, defaultReps: '12-15' },
   { id: 'ex-14', name: 'Lying Leg Curl', category: 'Legs', defaultSets: 3, defaultReps: '12-15' },
   { id: 'ex-15', name: 'Calf Raises', category: 'Legs', defaultSets: 4, defaultReps: '15-20' },
-
-  // Shoulders
-  {
-    id: 'ex-16',
-    name: 'Shoulder Press',
-    category: 'Shoulders',
-    defaultSets: 4,
-    defaultReps: '8-12',
-  },
-  {
-    id: 'ex-17',
-    name: 'Lateral Raises',
-    category: 'Shoulders',
-    defaultSets: 4,
-    defaultReps: '12-15',
-  },
-  { id: 'ex-18', name: 'Face Pulls', category: 'Shoulders', defaultSets: 3, defaultReps: '15' },
-  {
-    id: 'ex-19',
-    name: 'Front Dumbbell Raise',
-    category: 'Shoulders',
-    defaultSets: 3,
-    defaultReps: '12',
-  },
 
   // Arms
   {
@@ -330,7 +299,7 @@ export const DEFAULT_DAY2_EXERCISES: PlanExercise[] = [
   },
   {
     id: 'd2-ex-5',
-    exerciseId: 'ex-22',
+    exerciseId: 'ex-preacher-bicep-curl',
     name: 'Preacher Bicep Curl',
     category: 'Arms',
     targetSets: 3,
@@ -338,7 +307,7 @@ export const DEFAULT_DAY2_EXERCISES: PlanExercise[] = [
   },
   {
     id: 'd2-ex-6',
-    exerciseId: 'ex-23',
+    exerciseId: 'ex-incline-dumbbell-bicep-curl',
     name: 'Incline Dumbbell Bicep Curl',
     category: 'Arms',
     targetSets: 3,
@@ -432,7 +401,7 @@ export const DEFAULT_DAY5_EXERCISES: PlanExercise[] = [
   },
   {
     id: 'd5-ex-5',
-    exerciseId: 'ex-22',
+    exerciseId: 'ex-preacher-bicep-curl',
     name: 'Preacher Bicep Curl',
     category: 'Arms',
     targetSets: 3,

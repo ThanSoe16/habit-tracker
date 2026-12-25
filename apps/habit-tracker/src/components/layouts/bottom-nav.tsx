@@ -34,9 +34,9 @@ const NAV_ITEMS: NavItem[] = [
     href: '/budget',
   },
   {
-    label: 'Goals',
-    icon: '/icons/goal-icon.mp4',
-    href: '/goals',
+    label: 'Weekly Review',
+    icon: '/icons/checklist.mp4',
+    href: '/review',
   },
 ];
 
@@ -69,7 +69,10 @@ export function BottomNav() {
   const isHabitManagementRoute = pathname.startsWith('/managements') && !isWorkoutManagementRoute;
 
   return (
-    <div data-bottom-nav className="fixed bottom-4 left-0 right-0 z-40 pointer-events-none flex justify-center px-4">
+    <div
+      data-bottom-nav
+      className="fixed bottom-4 left-0 right-0 z-40 pointer-events-none flex justify-center px-4"
+    >
       <div className="pointer-events-auto bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-gray-100 dark:border-zinc-800 shadow-2xl shadow-blue-900/15 dark:shadow-black/80 rounded-full px-3 py-2 flex items-center justify-between gap-1 max-w-[340px] w-full transition-colors duration-300">
         {NAV_ITEMS.map((item) => {
           let isActive = false;
@@ -99,8 +102,6 @@ export function BottomNav() {
               pathname.startsWith('/store-generals');
           } else if (item.href === '/budget') {
             isActive = pathname.startsWith('/budget') || pathname.startsWith('/budget-generals');
-          } else if (item.href === '/goals') {
-            isActive = pathname.startsWith('/goals');
           } else {
             isActive = pathname.startsWith(item.href);
           }

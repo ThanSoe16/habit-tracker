@@ -1,8 +1,13 @@
+import { armGroup, armGroups } from '../src/features/gym/data/arm-exercises.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { existsSync } from 'node:fs';
 import sharp from 'sharp';
-import { PRESET_EXERCISES } from '../src/features/gym/store/presets.ts';
+import {
+  matchesShoulderGroup,
+  shoulderGroups,
+} from '../src/features/gym/data/shoulder-exercises.ts';
+import { PRESET_EXERCISES, DEFAULT_INITIAL_PLAN } from '../src/features/gym/store/presets.ts';
 import { ADDITIONAL_EXERCISES } from '../src/features/gym/data/additional-exercises.ts';
 import { getExerciseImage } from '../src/utils/workout-images.ts';
 import { getExerciseGuide } from '../src/utils/exercise-guide-data.ts';
@@ -63,4 +68,116 @@ test('exact names with mixed case resolve before similar exercise names', () => 
   }
   assert.equal(getExerciseImage('Dumbbell Bicep Curl', '/custom-image.png'), '/custom-image.png');
   assert.equal(getExerciseImage('Triceps Pushdown'), '/work-out/triceps/triceps-pushdown.png');
+});
+
+test('all twelve shrug variations have trap guides and preserve the original exercise IDs', () => {
+  const shrugs = PRESET_EXERCISES.filter((exercise) => exercise.name.endsWith('Shrugs'));
+  assert.equal(shrugs.length, 12);
+  for (const exercise of shrugs) {
+    assert.equal(exercise.category, 'Back');
+    assert.ok(getExerciseGuide(exercise.name).targetMuscles.includes('Upper Trapezius'));
+  }
+  for (const kind of ['Barbell', 'Dumbbell']) {
+    const exercise = shrugs.find((item) => item.name === `${kind} Shrugs`);
+    assert.equal(exercise.id, `ex-${kind.toLowerCase()}-shrug`);
+    assert.equal(getExerciseImage(`${kind} Shrug`), exercise.imageUrl);
+    assert.equal(getExerciseGuide(`${kind} Shrug`).name, exercise.name);
+  }
+});
+
+test('shoulder filters cover the 25 movements with distinct guides and existing references', () => {
+  const shoulders = PRESET_EXERCISES.filter((ex) => matchesShoulderGroup(ex, null));
+  assert.ok(shoulders.some((ex) => ex.name === 'Pike Push-ups (Shoulders)'));
+  const counts = { 'Front Delts': 8, 'Side Delts': 7, 'Rear Delts': 6, 'Upper Traps': 4 };
+  for (const [group, count] of Object.entries(counts)) {
+    const entries = shoulders.filter((ex) => matchesShoulderGroup(ex, group));
+    assert.equal(entries.length, count, group);
+    for (const ex of entries) {
+      assert.ok(getExerciseGuide(ex.name).targetMuscles.includes(shoulderGroups[group]));
+      assert.equal(getExerciseImage(ex.name), ex.imageUrl);
+    }
+  }
+  for (const [id, old] of [
+    ['ex-16', 'Shoulder Press'],
+    ['ex-17', 'Lateral Raises'],
+    ['ex-18', 'Face Pulls'],
+    ['ex-19', 'Front Dumbbell Raise'],
+    ['ex-41', 'Reverse Fly (Rear Delts)'],
+  ]) {
+    assert.equal(PRESET_EXERCISES.find((ex) => ex.id === id).imageUrl, getExerciseImage(old));
+  }
+});
+
+test('arm filters separate all built-in arm movements and handle custom curls', () => {
+  const arms = PRESET_EXERCISES.filter((ex) => ex.category === 'Arms');
+  assert.ok(arms.every((ex) => armGroups.includes(armGroup(ex))));
+  const groupFor = (name) => armGroup(arms.find((ex) => ex.name === name));
+  assert.equal(groupFor('Dumbbell Hammer Curl'), 'Biceps');
+  assert.equal(groupFor('Reverse Curl (Forearms)'), 'Forearms');
+  assert.equal(groupFor('Close-Grip Bench Press'), 'Triceps');
+  assert.equal(armGroup({ category: 'Arms', name: 'Cable Wrist Curl' }), 'Forearms');
+  assert.equal(armGroup({ category: 'Legs', name: 'Leg Curl' }), undefined);
+});
+
+test('Biceps includes all eight curl additions with distinct images and matching routine IDs', () => {
+  const biceps = PRESET_EXERCISES.filter((ex) => armGroup(ex) === 'Biceps');
+  for (const name of [
+    'Preacher Bicep Curl',
+    'Incline Dumbbell Bicep Curl',
+    'EZ Bar Curl',
+    'Cable Bicep Curl',
+    'Rope Hammer Curl',
+    'Spider Curl',
+    'Resistance Band Bicep Curl',
+    'Cross-Body Hammer Curl',
+  ]) {
+    const exercise = biceps.find((ex) => ex.name === name);
+    assert.ok(exercise, name);
+    assert.equal(getExerciseGuide(name).name, name);
+    assert.equal(getExerciseImage(name), exercise.imageUrl);
+  }
+  for (const day of DEFAULT_INITIAL_PLAN) {
+    for (const slot of day.exercises) {
+      const preset = biceps.find((ex) => ex.name === slot.name);
+      if (preset) assert.equal(slot.exerciseId, preset.id);
+    }
+  }
+  assert.equal(new Set(biceps.map((ex) => getExerciseImage(ex.name))).size, biceps.length);
+});
+
+test('new extensions and presses appear in the correct picker filters', () => {
+  const triceps = PRESET_EXERCISES.filter((ex) => armGroup(ex) === 'Triceps');
+  const chest = PRESET_EXERCISES.filter((ex) => ex.category === 'Chest');
+  for (const name of [
+    'Overhead Rope Extension',
+    'Single-Arm Pushdown',
+    'Reverse-Grip Pushdown',
+    'EZ Bar Skullcrusher',
+    'Triceps Dip',
+    'Machine Triceps Extension',
+    'Band Triceps Pushdown',
+    'Cross-Body Triceps Extension',
+  ]) {
+    assert.ok(
+      triceps.some((ex) => ex.name === name),
+      name,
+    );
+    assert.ok(getExerciseGuide(name).targetMuscles.includes('Triceps'));
+  }
+  for (const name of [
+    'Machine Chest Press',
+    'Decline Dumbbell Press',
+    'Incline Dumbbell Fly',
+    'Pec Deck Fly',
+    'Cable Crossover',
+    'Low-to-High Cable Fly',
+    'Dumbbell Floor Press',
+    'Dumbbell Squeeze Press',
+  ]) {
+    assert.ok(
+      chest.some((ex) => ex.name === name),
+      name,
+    );
+    assert.ok(getExerciseGuide(name).targetMuscles.includes('Pectoralis Major'));
+  }
 });

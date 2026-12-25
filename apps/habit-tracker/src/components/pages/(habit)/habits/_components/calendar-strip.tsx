@@ -2,9 +2,8 @@
 
 import React, { memo, useMemo, RefObject } from 'react';
 import { useHabitSummary } from '@/features/habits/services/list-queries';
-import { isHabitRequiredOnDate } from '@/utils/date-utils';
-import { parseTimeTakenToSeconds } from '@/utils/time-utils';
-import { parseHabitCount } from '@/features/habits/utils/progress';
+import { getLocalDateString, isHabitRequiredOnDate } from '@/utils/date-utils';
+import { isHabitDayComplete } from '@/features/habits/utils/progress';
 
 interface CalendarStripProps {
   scrollContainerRef: RefObject<HTMLDivElement | null>;
@@ -21,27 +20,16 @@ interface CalendarStripProps {
 
 export const CalendarStrip = memo(
   function CalendarStrip({ weekDays, onSelectDate, scrollContainerRef }: CalendarStripProps) {
-    const { habits } = useHabitSummary(weekDays.map((day) => day.date.toLocaleDateString('en-CA')));
+    const { habits } = useHabitSummary(weekDays.map((day) => getLocalDateString(day.date)));
     const progressByDate = useMemo(() => {
       return new Map(
         weekDays.map((day) => {
-          const dateStr = day.date.toLocaleDateString('en-CA');
+          const dateStr = getLocalDateString(day.date);
           const requiredHabits = habits.filter((habit) => isHabitRequiredOnDate(habit, day.date));
           const totalCount = requiredHabits.length;
-          const completedCount = requiredHabits.filter((habit) => {
-            const entry = habit.history[dateStr];
-            if (typeof entry === 'boolean') return entry;
-            if (!entry) return false;
-            if (entry.completed) return true;
-            if (habit.unitType === 'count')
-              return parseHabitCount(entry.count) >= (habit.goalValue || 1);
-            if (habit.unitType === 'time' || habit.unitType === 'duration')
-              return (
-                parseTimeTakenToSeconds(entry.timeTaken) >=
-                (habit.goalValue || 1) * (habit.timeUnit === 'hr' ? 3600 : 60)
-              );
-            return false;
-          }).length;
+          const completedCount = requiredHabits.filter((habit) =>
+            isHabitDayComplete(habit, dateStr),
+          ).length;
           return [
             dateStr,
             { totalCount, progressRatio: totalCount ? completedCount / totalCount : 0 },
@@ -62,7 +50,7 @@ export const CalendarStrip = memo(
             const dateOnly = new Date(d.date);
             dateOnly.setHours(0, 0, 0, 0);
             const isPastOrToday = dateOnly <= today;
-            const dateStr = d.date.toLocaleDateString('en-CA');
+            const dateStr = getLocalDateString(d.date);
 
             const { totalCount, progressRatio } = progressByDate.get(dateStr)!;
             const isFullyCompleted = progressRatio >= 1 && totalCount > 0;
@@ -75,6 +63,17 @@ export const CalendarStrip = memo(
               >
                 <button
                   id={d.id}
+                  aria-current={d.isToday ? 'date' : undefined}
+                  aria-label={
+                    d.date.toLocaleDateString('en-US', {
+                      weekday: 'long',
+                      month: 'short',
+                      day: 'numeric',
+                    }) +
+                    (totalCount && isPastOrToday
+                      ? `, ${Math.round(progressRatio * 100)}% complete`
+                      : '')
+                  }
                   type="button"
                   onClick={() => onSelectDate(d.date)}
                   className={`flex flex-col items-center justify-center w-full py-1.5 px-1 rounded-2xl transition-transform duration-200 ${

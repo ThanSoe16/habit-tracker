@@ -4,7 +4,6 @@ import { useSettingsRouter } from '@/features/settings/use-unsaved-changes';
 import { ChevronLeft } from 'lucide-react';
 import { SettingsContent } from '@/components/shared/settings/settings-content';
 import { SettingsPageHeader } from '@/components/shared/settings/settings-page-header';
-import { SettingsSaveStatus } from '@/components/settings/settings-controls';
 import { Button } from '@/components/ui/button';
 import { ProfileCard } from './_components/profile-card';
 import { QuickStats } from './_components/quick-stats';
@@ -33,7 +32,6 @@ export default function AccountPage() {
               </Button>
             }
           />
-          <SettingsSaveStatus />
           <ProfileCard />
           <QuickStats />
           <SettingsList />

@@ -59,9 +59,7 @@ export const EXERCISE_IMAGES_MAP: Record<string, string> = {
   'Triceps Overhead Extension': `${LOCAL_IMAGE_BASE_URL}/triceps/triceps-overhead-extension.png`,
   'Triceps Pushdown': `${LOCAL_IMAGE_BASE_URL}/triceps/triceps-pushdown.png`,
   'Barbell Bicep Curl': `${LOCAL_IMAGE_BASE_URL}/biceps/barbell-bicep-curl.png`,
-  'Preacher Bicep Curl': `${LOCAL_IMAGE_BASE_URL}/biceps/barbell-bicep-curl.png`,
   'Dumbbell Hammer Curl': `${LOCAL_IMAGE_BASE_URL}/biceps/dumbbell-hammer-curl.png`,
-  'Incline Dumbbell Bicep Curl': `${LOCAL_IMAGE_BASE_URL}/biceps/dumbbell-hammer-curl.png`,
 
   // Core / Abs
   'Basic Crunches (Abs)': `${LOCAL_IMAGE_BASE_URL}/core-abs/basic-crunches.png`,

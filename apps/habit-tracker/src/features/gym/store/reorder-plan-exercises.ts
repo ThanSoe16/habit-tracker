@@ -6,6 +6,7 @@ export function reorderPlanExercises(
   dayIndex: number,
   activeId: string,
   overId: string,
+  cycle = false,
 ) {
   const day = weeklyPlan.find((candidate) => candidate.dayIndex === dayIndex);
   if (!day || day.isRestDay || activeId === overId) return null;
@@ -18,7 +19,7 @@ export function reorderPlanExercises(
   const ranks = new Map(exercises.map((exercise, index) => [exercise.id, index]));
   const nextHistory = { ...history };
   for (const [date, log] of Object.entries(history)) {
-    if (log.completed || log.dayIndex !== dayIndex) continue;
+    if (!!log.cycle !== cycle || log.completed || log.dayIndex !== dayIndex) continue;
     // Move the existing log objects; retain completed sets, weights, and per-set details.
     nextHistory[date] = {
       ...log,
