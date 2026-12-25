@@ -1,3 +1,4 @@
+import { reviewExpenses, reviewSessions } from '../src/features/review/services.ts';
 import { test, beforeEach } from 'node:test';
 import { accountService } from '../src/lib/supabase/account-client.ts';
 import assert from 'node:assert/strict';
@@ -710,4 +711,77 @@ test('paged budget reads merge into the store without clearing unrelated rows or
   assert.doesNotThrow(assertBudgetReadyForTransfer);
   partitionIdentityStores(() => useBudgetStore.setState(useBudgetStore.getInitialState(), true));
   setIdentityScope(null);
+});
+
+test('review reads just the fields needed and treats missing workout days as unlogged', async (t) => {
+  const reads = mockRequests(t, ({ table }) => ({
+    data:
+      table === 'expenses'
+        ? [{ date: '2026-01-06', currency: 'THB', amount: '15.25', category: 'Food' }]
+        : [
+            {
+              date_key: '2026-01-05',
+              cycle: true,
+              completed: true,
+              first: 'exercise-1',
+              title: 'Legs',
+            },
+            { date_key: '2026-01-06', cycle: true, completed: true, first: null, title: 'Rest' },
+          ],
+    count: table === 'expenses' ? 1 : 2,
+    error: null,
+  }));
+  const signal = new AbortController().signal;
+  const logs = await reviewSessions('2026-01-05', '2026-01-07', signal);
+  assert.deepEqual(
+    logs.map((row) => row.hasExercises),
+    [true, false],
+  );
+  const expenses = await reviewExpenses('2025-12-29', '2026-01-07', signal);
+  assert.equal(expenses[0].amount, 15.25);
+  assert.equal(reads.length, 2);
+  assert.doesNotMatch(reads[0].columns, /notes|weight/);
+  assert.doesNotMatch(reads[1].columns, /note|title/);
+});
+
+test('review rejects a failed or incomplete read instead of showing a zero total', async (t) => {
+  mockRequests(t, ({ table }) =>
+    table === 'expenses'
+      ? { data: [], count: 1, error: null }
+      : { data: null, count: null, error: { code: 'failed' } },
+  );
+  const args = ['2026-01-05', '2026-01-07', new AbortController().signal];
+  await assert.rejects(reviewExpenses(...args));
+  await assert.rejects(reviewSessions(...args));
+});
+
+test('workout totals include weekly and cycle sessions across pages and exclude empty rest logs', async (t) => {
+  const { gymService } = await import('../src/features/gym/services/supabase.ts');
+  const rows = [
+    { cycle: null, completed: true, exercises: [{ completedSets: 3 }, { completedSets: 2 }] },
+    { cycle: true, completed: true, exercises: [] },
+    { cycle: true, completed: true, exercises: [{ completedSets: 4 }, { completedSets: 0 }] },
+    { cycle: null, completed: false, exercises: [{ completedSets: 1 }] },
+    { cycle: null, completed: true, exercises: [] },
+  ];
+  const offsets = [];
+  const calls = mockRequests(t, ({ range }) => {
+    offsets.push(range[0]);
+    return { data: rows.slice(range[0], range[0] + 2), count: rows.length, error: null };
+  });
+  const result = await gymService.workoutSummary(new AbortController().signal);
+  assert.deepEqual(result, { workouts: 2, sets: 10 });
+  assert.deepEqual(offsets, [0, 2, 4]);
+  assert.equal(calls[0].table, 'workout_logs');
+  assert.doesNotMatch(calls[0].columns, /cycle:/);
+});
+
+test('workout totals distinguish an empty history from a failed summary', async (t) => {
+  const { gymService } = await import('../src/features/gym/services/supabase.ts');
+  let result = { data: [], count: 0, error: null };
+  mockRequests(t, () => result);
+  const read = () => gymService.workoutSummary(new AbortController().signal);
+  assert.deepEqual(await read(), { workouts: 0, sets: 0 });
+  result = { data: null, count: null, error: { code: 'offline' } };
+  await assert.rejects(read());
 });

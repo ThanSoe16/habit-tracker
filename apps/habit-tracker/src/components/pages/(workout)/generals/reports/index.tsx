@@ -10,9 +10,7 @@ export default function GymReportsPage() {
   const weeklyPlan = useGymStore(activePlan);
 
   const logEntries = Object.values(history);
-  const completedWorkouts = logEntries.filter(
-    (l) => l.completed && (!l.cycle || l.exercises.length),
-  ).length;
+  const completedWorkouts = logEntries.filter((l) => l.completed && l.exercises.length > 0).length;
 
   const totalSetsDone = logEntries.reduce((acc, log) => {
     return acc + log.exercises.reduce((exAcc, ex) => exAcc + ex.completedSets, 0);

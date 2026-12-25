@@ -25,32 +25,29 @@ export const gymService = {
     const { data } = await readCompleteList(
       supabase
         .from('workout_logs')
-        .select(
-          'date_key,cycle:workout_data->cycle,completed:workout_data->completed,exercises:workout_data->exercises',
-          {
-            count: 'exact',
-          },
-        )
+        .select('date_key,completed:workout_data->completed,exercises:workout_data->exercises', {
+          count: 'exact',
+        })
         .order('date_key')
         .abortSignal(signal),
     );
     const rows = z
       .array(
         z.object({
-          cycle: z.boolean().optional(),
           completed: z.boolean().nullish(),
-          exercises: z
-            .array(z.object({ completedSets: z.number().optional().default(0) }))
-            .nullish(),
+          exercises: z.array(z.object({ completedSets: z.number().nullish() })).nullish(),
         }),
       )
       .parse(data);
     return {
-      workouts: rows.filter((row) => row.completed && (!row.cycle || row.exercises?.length)).length,
+      workouts: rows.filter((row) => row.completed && row.exercises?.length).length,
       sets: rows.reduce(
         (sum, row) =>
           sum +
-          (row.exercises ?? []).reduce((total, exercise) => total + exercise.completedSets, 0),
+          (row.exercises ?? []).reduce(
+            (total, exercise) => total + (exercise.completedSets ?? 0),
+            0,
+          ),
         0,
       ),
     };
