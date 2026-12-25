@@ -7,7 +7,6 @@ import { HabitPreferences } from '@/components/settings/habit-preferences';
 import {
   AppSettingsLink,
   SettingsLoading,
-  SettingsSaveStatus,
   SettingsSection,
 } from '@/components/settings/settings-controls';
 import { useUserStore } from '@/store/use-user-store';
@@ -24,7 +23,6 @@ export default function SettingsPage() {
             <SidebarTrigger className="size-10 rounded-xl border border-border bg-card shadow-xs" />
           }
         />
-        <SettingsSaveStatus />
         {isLoaded ? (
           <SettingsSection
             title="Habit view"

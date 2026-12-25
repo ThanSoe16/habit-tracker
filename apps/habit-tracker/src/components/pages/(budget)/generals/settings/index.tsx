@@ -12,7 +12,6 @@ import {
 import {
   AppSettingsLink,
   SettingsChoice,
-  SettingsSaveStatus,
   SettingsSection,
 } from '@/components/settings/settings-controls';
 import { Button } from '@/components/ui/button';
@@ -143,7 +142,6 @@ export default function BudgetSettingsPage() {
   };
   return (
     <SettingsContent>
-      <SettingsSaveStatus scope="budget" />
       <SettingsSection
         title="Currency"
         icon={Coins}

@@ -1,8 +1,98 @@
+import { pushExercises } from './push-exercises';
+import { shoulderExercises } from './shoulder-exercises';
 import type { Exercise } from '../store/model';
 import type { ExerciseGuide } from '@/utils/exercise-guide-data';
 
+type CatalogExercise = Exercise & Pick<ExerciseGuide, 'targetMuscles' | 'equipment' | 'steps'>;
+
+function bicepsCurl(
+  name: string,
+  equipment: string,
+  steps: string[],
+  reps = '10-12',
+): CatalogExercise {
+  const slug = name.toLowerCase().replaceAll(' ', '-');
+  return {
+    id: `ex-${slug}`,
+    name,
+    category: 'Arms',
+    defaultSets: 3,
+    defaultReps: reps,
+    imageUrl: `/work-out/additions/${slug}.webp`,
+    targetMuscles: ['Biceps', 'Brachialis'],
+    equipment,
+    steps,
+  };
+}
+
+function shrug(slug: string, name: string, equipment: string, steps: string[]): CatalogExercise {
+  return {
+    id: `ex-${slug}`,
+    name,
+    category: 'Back',
+    defaultSets: 3,
+    defaultReps: '8-12',
+    imageUrl: `/work-out/additions/${slug}.webp`,
+    targetMuscles: ['Upper Trapezius'],
+    equipment,
+    steps,
+  };
+}
+
 // Additions verified against existing presets, default plans, images and guides.
-const entries: Array<Exercise & Pick<ExerciseGuide, 'targetMuscles' | 'equipment' | 'steps'>> = [
+const entries: CatalogExercise[] = [
+  ...shoulderExercises,
+  ...pushExercises,
+  bicepsCurl('Preacher Bicep Curl', 'Preacher bench and EZ bar', [
+    'Adjust the seat so both upper arms rest fully on the sloped pad.',
+    'Take an underhand grip and curl the bar toward your shoulders without lifting your upper arms.',
+    'Lower the bar slowly until your arms are nearly straight, keeping tension on the pad.',
+  ]),
+  bicepsCurl('Incline Dumbbell Bicep Curl', 'Incline bench and dumbbells', [
+    'Sit against a bench set to about 55 degrees and let your arms hang toward the floor.',
+    'Turn your palms forward and curl both weights while keeping your upper arms still.',
+    'Lower slowly until your arms are extended, keeping your back against the pad.',
+  ]),
+  bicepsCurl(
+    'EZ Bar Curl',
+    'EZ curl bar',
+    [
+      'Stand tall and grip the angled sections of the bar with palms turned slightly inward and up.',
+      'Keep your elbows at your sides and curl the bar toward your upper chest.',
+      'Lower the bar in a smooth arc without leaning back or bending your wrists.',
+    ],
+    '8-12',
+  ),
+  bicepsCurl('Cable Bicep Curl', 'Low cable pulley and straight bar', [
+    'Face the low pulley and take a shoulder-width underhand grip on the bar.',
+    'Step back until the cable is taut, then bend your elbows to bring the bar toward your shoulders.',
+    'Lower the bar slowly, stopping before the weight stack settles.',
+  ]),
+  bicepsCurl('Rope Hammer Curl', 'Low cable pulley and rope', [
+    'Hold one rope end in each hand with palms facing each other and thumbs up.',
+    'Keep your upper arms close to your ribs as you curl the rope ends toward your shoulders.',
+    'Extend your elbows slowly while keeping a neutral grip and steady cable tension.',
+  ]),
+  bicepsCurl('Spider Curl', 'Incline bench and dumbbells', [
+    'Lie chest down on an incline bench with feet planted and arms hanging below your shoulders.',
+    'Curl the dumbbells toward your face with palms up and upper arms vertical.',
+    'Pause briefly, then lower the weights without lifting your chest off the bench.',
+  ]),
+  bicepsCurl(
+    'Resistance Band Bicep Curl',
+    'Long resistance band',
+    [
+      'Stand on the middle of the band with both feet. Hold the ends with palms forward.',
+      'Keep your elbows beside your ribs as you curl both hands toward your shoulders.',
+      'Lower slowly against the pull of the band, keeping it secured under your feet.',
+    ],
+    '12-15',
+  ),
+  bicepsCurl('Cross-Body Hammer Curl', 'Dumbbell', [
+    'Stand tall with the dumbbell at your side, palm facing your thigh.',
+    'With your thumb pointing up, curl the weight diagonally toward the opposite shoulder.',
+    'Lower along the same path without twisting your torso. Repeat on the other side.',
+  ]),
   {
     id: 'ex-dumbbell-bicep-curl',
     name: 'Dumbbell Bicep Curl',
@@ -410,7 +500,7 @@ const entries: Array<Exercise & Pick<ExerciseGuide, 'targetMuscles' | 'equipment
   },
   {
     id: 'ex-barbell-shrug',
-    name: 'Barbell Shrug',
+    name: 'Barbell Shrugs',
     category: 'Back',
     defaultSets: 3,
     defaultReps: '8-12',
@@ -425,7 +515,7 @@ const entries: Array<Exercise & Pick<ExerciseGuide, 'targetMuscles' | 'equipment
   },
   {
     id: 'ex-dumbbell-shrug',
-    name: 'Dumbbell Shrug',
+    name: 'Dumbbell Shrugs',
     category: 'Back',
     defaultSets: 3,
     defaultReps: '8-12',
@@ -438,6 +528,56 @@ const entries: Array<Exercise & Pick<ExerciseGuide, 'targetMuscles' | 'equipment
       'Lower slowly without rolling your shoulders.',
     ],
   },
+  shrug('smith-machine-shrug', 'Smith Machine Shrugs', 'Smith machine', [
+    'Set the safety stops just below thigh height and stand centered under the bar.',
+    'Grip the bar just outside your thighs, unhook it and lift your shoulders straight up.',
+    'Lower your shoulders slowly, keeping your arms long. Rehook the bar after the set.',
+  ]),
+  shrug('cable-shrug', 'Cable Shrugs', 'Low cable pulley and straight bar', [
+    'Face the low pulley and hold the bar in front of your thighs with an overhand grip.',
+    'Stand tall and draw both shoulders toward your ears with straight arms.',
+    'Lower slowly, keeping tension on the cable between repetitions.',
+  ]),
+  shrug('seated-dumbbell-shrug', 'Seated Dumbbell Shrugs', 'Dumbbells and flat bench', [
+    'Sit upright at the end of the bench with your feet planted and a dumbbell at each side.',
+    'Keep your chest lifted as you raise both shoulders toward your ears.',
+    'Pause briefly, then lower the weights without rocking your torso.',
+  ]),
+  shrug('behind-the-back-barbell-shrug', 'Behind-the-Back Barbell Shrugs', 'Barbell and rack', [
+    'Stand in front of a racked bar at thigh height and take an overhand grip behind you.',
+    'Lift the bar clear of the hooks and shrug straight up with your elbows extended.',
+    'Lower slowly within a comfortable shoulder range and return the bar to the rack.',
+  ]),
+  shrug('trap-bar-shrug', 'Trap Bar Shrugs', 'Trap bar', [
+    'Step inside the trap bar, grasp the side handles and stand upright with the bar balanced.',
+    'Keep your arms straight and raise both shoulders evenly without pushing with your legs.',
+    'Lower your shoulders under control. Set the bar down after the last repetition.',
+  ]),
+  shrug('incline-dumbbell-shrug', 'Incline Dumbbell Shrugs', 'Dumbbells and adjustable bench', [
+    'Lie chest down on an incline bench with feet planted and dumbbells hanging below your shoulders.',
+    'Keep your chest on the pad and draw your shoulder blades up and slightly together.',
+    'Pause, then let your shoulders lower slowly while keeping your elbows straight.',
+  ]),
+  shrug('single-arm-cable-shrug', 'Single-Arm Cable Shrugs', 'Low cable pulley and single handle', [
+    'Stand beside the low pulley with the handle in the nearest hand and your shoulders level.',
+    'Raise the working shoulder toward your ear without leaning or twisting.',
+    'Lower slowly and repeat for the same number of reps on the other side.',
+  ]),
+  shrug('kettlebell-shrug', 'Kettlebell Shrugs', 'Two kettlebells', [
+    'Stand tall with a kettlebell hanging beside each thigh, palms facing inward.',
+    'Lift your shoulders straight up while keeping the bells still and your elbows long.',
+    'Pause at the top and lower both bells without swinging them.',
+  ]),
+  shrug('resistance-band-shrug', 'Resistance Band Shrugs', 'Long resistance band', [
+    'Stand on the middle of the band and hold one end in each hand with light tension.',
+    'Keep your arms straight and raise your shoulders evenly against the band.',
+    'Slowly return to the start, keeping the band securely under your feet.',
+  ]),
+  shrug('overhead-barbell-shrug', 'Overhead Barbell Shrugs', 'Light barbell', [
+    'Hold a light bar overhead with a comfortable wide grip and straight elbows.',
+    'Keep your ribs down and reach the bar upward by lifting your shoulders toward your ears.',
+    'Lower your shoulders slightly while keeping the bar steady overhead and your elbows extended.',
+  ]),
   {
     id: 'ex-barbell-wrist-curl',
     name: 'Barbell Wrist Curl',

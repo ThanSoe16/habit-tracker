@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { HabitPreferences } from '@/components/settings/habit-preferences';
-import { SettingsLoading, SettingsSaveStatus } from '@/components/settings/settings-controls';
+import { SettingsLoading } from '@/components/settings/settings-controls';
 import { useUserStore } from '@/store/use-user-store';
 
 export function HomeSettingsModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
@@ -29,7 +29,6 @@ export function HomeSettingsModal({ isOpen, onClose }: { isOpen: boolean; onClos
           <DrawerDescription>Customize the layout of your habit home page.</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto px-4">
-          <SettingsSaveStatus />
           {isLoaded ? (
             <FieldGroup className="py-4">
               <HabitPreferences />

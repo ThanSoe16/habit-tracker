@@ -3,7 +3,7 @@ import { AuthGuard } from '@/components/providers/auth-guard';
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/store/use-user-store';
-import { SettingsLoading, SettingsSaveStatus } from '@/components/settings/settings-controls';
+import { SettingsLoading } from '@/components/settings/settings-controls';
 import { isNativeApp } from '@/lib/native/runtime';
 import { useDeviceConnection } from '@/lib/native/connectivity';
 export default function RootPage() {
@@ -17,7 +17,6 @@ export default function RootPage() {
   return (
     <AuthGuard>
       <div className="mx-auto max-w-lg p-6">
-        <SettingsSaveStatus />
         <SettingsLoading />
       </div>
     </AuthGuard>

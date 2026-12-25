@@ -1,3 +1,9 @@
+import {
+  createCycle,
+  cycleIndex,
+  resizeCycle,
+  isCycleRest,
+} from '../src/features/gym/store/schedule.ts';
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { useGymStore } from '../src/store/use-gym-store.ts';
@@ -32,7 +38,12 @@ const deferred = () => {
 beforeEach((t) => {
   setIdentityScope('workout-test-user');
   applyRemoteGymState(() =>
-    useGymStore.setState({ history: {}, weeklyPlan: plan, gymSettings: DEFAULT_GYM_SETTINGS }),
+    useGymStore.setState({
+      lastCycleDay: undefined,
+      history: {},
+      weeklyPlan: plan,
+      gymSettings: DEFAULT_GYM_SETTINGS,
+    }),
   );
   t.mock.method(gymService, 'upsertWorkoutLog', async (_date, value) => structuredClone(value));
 });
@@ -168,4 +179,140 @@ test('an account change while saving cannot apply the old workout to the new acc
   pending.resolve();
   await assert.rejects(starting, /session changed/);
   assert.equal(log(), undefined);
+});
+
+test('cycle edits stay separate and switching back resumes after missed dates', async (t) => {
+  t.mock.method(gymService, 'saveGymSettings', async () => {});
+  const cyclePlan = createCycle(plan);
+  assert.equal(
+    createCycle([]).every((day) => day.exercises.length === 0),
+    true,
+  );
+  assert.deepEqual(
+    cyclePlan.map((day) => day.isRestDay),
+    [false, false, false, false, true],
+  );
+  assert.deepEqual(cyclePlan[0].exercises, plan[0].exercises);
+  assert.notEqual(cyclePlan[0].exercises, plan[0].exercises);
+  state().updateGymSettings({ rotating: true, cyclePlan, cycleStart: 0 });
+  state().updateDayTitle(0, 'Cycle legs');
+  assert.equal(state().weeklyPlan[0].title, 'Legs');
+  await state().startWorkout(date);
+  state().updateGymSettings({ rotating: false });
+  applyRemoteGymState(() => state().updateDayTitle(0, 'Weekly legs'));
+  assert.equal(log().dayTitle, 'Cycle legs');
+  await state().finishWorkout(date);
+  await state().finishWorkout(date, 'Revised');
+  state().updateGymSettings({ rotating: true });
+  assert.equal(state().getWorkoutLogForDate('2026-10-12').dayIndex, 1);
+  assert.equal(state().getWorkoutLogForDate(date).notes, 'Revised');
+  assert.equal(state().gymSettings.cyclePlan[0].title, 'Cycle legs');
+});
+
+test('cycle reload resumes Day 5 and only a saved rest day wraps to Day 1', async (t) => {
+  setIdentityScope('cycle-reload');
+  const settings = {
+    ...DEFAULT_GYM_SETTINGS,
+    rotating: true,
+    cyclePlan: createCycle(plan),
+    cycleStart: 2,
+  };
+  t.mock.method(gymService, 'fetchGymPlans', async () => plan);
+  t.mock.method(gymService, 'fetchGymSettings', async () => settings);
+  t.mock.method(gymService, 'latestCycleDay', async () => ({ dayIndex: 3, date: '2026-10-01' }));
+  await state().fetchFromSupabase('session');
+  assert.equal(cycleIndex(state()), 4);
+  assert.equal(state().getWorkoutLogForDate(date).cycle, true);
+  gymService.upsertWorkoutLog.mock.mockImplementationOnce(async () => {
+    throw new Error('offline');
+  });
+  await assert.rejects(state().finishRestDay(date));
+  assert.equal(cycleIndex(state()), 4);
+  await state().finishRestDay(date);
+  assert.equal(log().completed, true);
+  assert.equal(state().getWorkoutLogForDate('2026-10-06').dayIndex, 0);
+  await state().finishRestDay(date);
+  assert.equal(gymService.upsertWorkoutLog.mock.callCount(), 2);
+});
+
+test('3+1 makes Day 4 rest, and restoring 4+1 keeps the saved workout and progress', async () => {
+  const cyclePlan = createCycle([]);
+  cyclePlan[3].title = 'Upper body';
+  cyclePlan[3].exercises = [exercise];
+  const resized = resizeCycle({ cyclePlan }, 3, 1);
+  applyRemoteGymState(() =>
+    useGymStore.setState({
+      gymSettings: { ...DEFAULT_GYM_SETTINGS, ...resized, rotating: true },
+      lastCycleDay: { dayIndex: 2, date: '2026-10-04' },
+    }),
+  );
+  const rest = state().getWorkoutLogForDate(date);
+  assert.equal(rest.dayIndex, 3);
+  assert.equal(isCycleRest(rest), true);
+  assert.deepEqual(rest.exercises, []);
+  await state().finishRestDay(date);
+  assert.equal(cycleIndex(state()), 0);
+  const expanded = resizeCycle(state().gymSettings, 4, 1);
+  assert.deepEqual(expanded.cyclePlan[3], cyclePlan[3]);
+  assert.equal(cycleIndex({ ...state(), gymSettings: expanded }), 0);
+});
+
+test('each rest day needs a separate completion, even when Day 5 is a workout', async () => {
+  const cyclePlan = createCycle([], 5, 2);
+  applyRemoteGymState(() =>
+    useGymStore.setState({
+      gymSettings: { ...DEFAULT_GYM_SETTINGS, rotating: true, cyclePlan, cycleStart: 4 },
+    }),
+  );
+  assert.equal(isCycleRest(state().getWorkoutLogForDate(date)), false);
+  await state().finishRestDay(date);
+  assert.equal(log(), undefined);
+  applyRemoteGymState(() => state().updateGymSettings({ cycleStart: 5 }));
+  await state().finishRestDay(date);
+  assert.equal(cycleIndex(state()), 6);
+  const next = '2026-10-10';
+  assert.equal(isCycleRest(state().getWorkoutLogForDate(next)), true);
+  await state().finishRestDay(next);
+  assert.equal(cycleIndex(state()), 0);
+});
+
+test('a longer cycle advances through every workout and rest slot after reload', () => {
+  for (let workouts = 1; workouts <= 7; workouts++) {
+    for (let rests = 1; rests <= 7; rests++) {
+      const cyclePlan = createCycle([], workouts, rests);
+      assert.equal(cyclePlan.length, workouts + rests);
+      for (const day of cyclePlan) {
+        const lastCycleDay = { date, dayIndex: day.dayIndex, cycleWorkouts: workouts };
+        assert.equal(isCycleRest({ ...lastCycleDay, cycle: true }), day.isRestDay);
+        assert.equal(
+          cycleIndex({ gymSettings: { cyclePlan }, lastCycleDay }),
+          (day.dayIndex + 1) % cyclePlan.length,
+        );
+      }
+    }
+  }
+});
+
+test('changing the starting day after a completion survives reload and advances once', async (t) => {
+  setIdentityScope('cycle-restart');
+  const previous = { dayIndex: 4, date: '2026-10-04', cycleWorkouts: 4 };
+  const settings = {
+    ...DEFAULT_GYM_SETTINGS,
+    rotating: true,
+    cyclePlan: createCycle(plan),
+    cycleStart: 4,
+    cycleStartAfter: previous.date,
+  };
+  t.mock.method(gymService, 'fetchGymPlans', async () => plan);
+  t.mock.method(gymService, 'fetchGymSettings', async () => structuredClone(settings));
+  t.mock.method(gymService, 'latestCycleDay', async () => previous);
+  await state().fetchFromSupabase('session');
+  assert.equal(cycleIndex(state()), 4);
+  assert.equal(isCycleRest(state().getWorkoutLogForDate(date)), true);
+  await state().finishRestDay(date);
+  assert.equal(cycleIndex(state()), 0);
+  const completed = log();
+  applyRemoteGymState(() => state().updateGymSettings({ cycleStart: 2, cycleStartAfter: date }));
+  assert.equal(state().getWorkoutLogForDate(date), completed);
+  assert.equal(state().getWorkoutLogForDate('2026-10-06').dayIndex, 2);
 });

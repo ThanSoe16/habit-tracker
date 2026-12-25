@@ -4,7 +4,14 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Search, Plus, Dumbbell, X, Edit2, Trash2 } from 'lucide-react';
 import { cn } from '@/utils/cn';
+import { armGroup, armGroups } from '@/features/gym/data/arm-exercises';
 import { getExerciseImage } from '@/utils/workout-images';
+import {
+  shoulderGroups,
+  matchesShoulderGroup,
+  shoulderGroup,
+  type ShoulderGroup,
+} from '@/features/gym/data/shoulder-exercises';
 import { Exercise, PRESET_EXERCISES, ExerciseCategory, useGymStore } from '@/store/use-gym-store';
 import { ExerciseFormModal } from './exercise-form-modal';
 import { ConfirmationDialog } from '@/components/shared/dialog/confirmation-dialog';
@@ -16,10 +23,16 @@ interface ExerciseSelectorModalProps {
   onSelectExercise: (exercise: Exercise, sets: number, reps: string, weight?: string) => void;
 }
 
-const CATEGORIES: ('All' | ExerciseCategory)[] = [
+type MuscleGroup = ShoulderGroup | (typeof armGroups)[number];
+const shoulderLabels = Object.keys(shoulderGroups) as ShoulderGroup[];
+
+type ExerciseFilter = 'All' | 'Shrugs' | ExerciseCategory;
+
+const CATEGORIES: ExerciseFilter[] = [
   'All',
   'Chest',
   'Back',
+  'Shrugs',
   'Legs',
   'Shoulders',
   'Arms',
@@ -36,7 +49,8 @@ export function ExerciseSelectorModal({
   const { customExercises, deleteCustomExercise } = useGymStore();
 
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<ExerciseFilter>('All');
+  const [selectedGroup, setSelectedGroup] = useState<MuscleGroup | null>(null);
   const [selectedEx, setSelectedEx] = useState<Exercise | null>(null);
 
   // Quick set/rep configuration before adding
@@ -54,13 +68,34 @@ export function ExerciseSelectorModal({
   // Combine built-in presets and user-created custom exercises
   const allExercises: Exercise[] = [...customExercises, ...PRESET_EXERCISES];
 
+  const query = search.trim().toLowerCase();
+  const groupOptions =
+    selectedCategory === 'Shoulders'
+      ? shoulderLabels
+      : selectedCategory === 'Arms'
+        ? armGroups
+        : [];
   const filteredExercises = allExercises.filter((ex) => {
-    const matchesCategory = selectedCategory === 'All' || ex.category === selectedCategory;
+    const group = shoulderGroup(ex);
+    const arm = armGroup(ex);
+    const isShrug = /\bshrugs?$/i.test(ex.name.trim());
+    const matchesCategory =
+      selectedCategory === 'All' ||
+      ex.category === selectedCategory ||
+      (selectedCategory === 'Shoulders' && matchesShoulderGroup(ex, null)) ||
+      (selectedCategory === 'Shrugs' && isShrug);
+    if (!matchesCategory || (selectedGroup && selectedGroup !== (group ?? arm))) return false;
     const matchesSearch =
-      !search.trim() ||
-      ex.name.toLowerCase().includes(search.trim().toLowerCase()) ||
-      ex.category.toLowerCase().includes(search.trim().toLowerCase());
-    return matchesCategory && matchesSearch;
+      !query ||
+      ex.name.toLowerCase().includes(query) ||
+      arm?.toLowerCase().includes(query) ||
+      (group &&
+        (group.toLowerCase().includes(query) ||
+          shoulderGroups[group].toLowerCase().includes(query))) ||
+      (group === 'Upper Traps' && 'shoulders'.includes(query)) ||
+      (isShrug && ['trap', 'traps', 'trapezius', 'upper trapezius'].includes(query)) ||
+      ex.category.toLowerCase().includes(query);
+    return matchesSearch;
   });
 
   const handleChoose = (ex: Exercise) => {
@@ -221,18 +256,41 @@ export function ExerciseSelectorModal({
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat}
-                    onClick={() => setSelectedCategory(cat)}
+                    aria-pressed={selectedCategory === cat}
+                    onClick={() => {
+                      setSelectedCategory(cat);
+                      setSelectedGroup(null);
+                    }}
                     className={cn(
                       'px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap transition-all',
                       selectedCategory === cat
                         ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200'
+                        : 'bg-gray-100 dark:bg-zinc-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200',
                     )}
                   >
                     {cat}
                   </button>
                 ))}
               </div>
+              {groupOptions.length > 0 && (
+                <div
+                  role="group"
+                  aria-label={selectedCategory === 'Arms' ? 'Arm muscles' : 'Shoulder muscles'}
+                  className="flex flex-wrap gap-1.5 pt-2"
+                >
+                  {groupOptions.map((group) => (
+                    <button
+                      key={group}
+                      type="button"
+                      aria-pressed={selectedGroup === group}
+                      onClick={() => setSelectedGroup(selectedGroup === group ? null : group)}
+                      className="rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    >
+                      {group}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* List */}
@@ -279,7 +337,8 @@ export function ExerciseSelectorModal({
                             )}
                           </div>
                           <span className="text-xs text-gray-500 dark:text-gray-400 block truncate">
-                            {ex.category} • Default {ex.defaultSets || 4} sets × {ex.defaultReps || '8-12'}
+                            {ex.category} • Default {ex.defaultSets || 4} sets ×{' '}
+                            {ex.defaultReps || '8-12'}
                           </span>
                         </div>
                       </div>

@@ -68,7 +68,7 @@ export function gymScopeForRoute(
     ].includes(pathname)
   )
     return 'settings';
-  if (pathname === '/workout/today') return 'session';
+  if (pathname === '/workout/today' || pathname === '/workout-generals/settings') return 'session';
   if (pathname === '/workout/history') return 'history';
   if (pathname === '/workout/personal-info-history') return 'metric-history';
   if (pathname === '/managements/plan') return 'plans';

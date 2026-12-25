@@ -5,7 +5,6 @@ import { useUserStore } from '@/store/use-user-store';
 import {
   AppSettingsLink,
   SettingsLoading,
-  SettingsSaveStatus,
   SettingsSection,
   SettingsSwitch,
 } from '@/components/settings/settings-controls';
@@ -15,7 +14,6 @@ export default function MoodGeneralsSettingsPage() {
   const { moodSettings, updateMoodSettings, isLoaded } = useUserStore();
   return (
     <SettingsContent>
-      <SettingsSaveStatus />
       {isLoaded ? (
         <>
           <SettingsSection

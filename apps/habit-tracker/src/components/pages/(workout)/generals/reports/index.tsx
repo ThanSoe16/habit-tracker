@@ -1,14 +1,18 @@
 'use client';
 
 import { Trophy, Dumbbell, Flame, Activity, Calendar, Zap } from 'lucide-react';
+import { activePlan } from '@/features/gym/store/schedule';
 import { useGymStore } from '@/store/use-gym-store';
 import { cn } from '@/utils/cn';
 
 export default function GymReportsPage() {
-  const { history, weeklyPlan, bodyMetricLogs } = useGymStore();
+  const { history, gymSettings, bodyMetricLogs } = useGymStore();
+  const weeklyPlan = useGymStore(activePlan);
 
   const logEntries = Object.values(history);
-  const completedWorkouts = logEntries.filter((l) => l.completed).length;
+  const completedWorkouts = logEntries.filter(
+    (l) => l.completed && (!l.cycle || l.exercises.length),
+  ).length;
 
   const totalSetsDone = logEntries.reduce((acc, log) => {
     return acc + log.exercises.reduce((exAcc, ex) => exAcc + ex.completedSets, 0);
@@ -134,7 +138,7 @@ export default function GymReportsPage() {
           <div className="flex items-center gap-2">
             <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400" />
             <h2 className="text-xs font-black uppercase tracking-wider text-gray-400">
-              Weekly Split Distribution
+              {gymSettings.rotating ? 'Rotating cycle' : 'Weekly Split Distribution'}
             </h2>
           </div>
           <span className="text-xs font-bold text-blue-600 dark:text-blue-400">
@@ -142,7 +146,12 @@ export default function GymReportsPage() {
           </span>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5">
+        <div
+          className="grid gap-1.5"
+          style={{
+            gridTemplateColumns: `repeat(${Math.min(weeklyPlan.length, 7)}, minmax(0,1fr))`,
+          }}
+        >
           {weeklyPlan.map((day, idx) => (
             <div
               key={day.dayIndex}
@@ -153,7 +162,7 @@ export default function GymReportsPage() {
                   : 'bg-blue-50 dark:bg-blue-950/40 border-blue-100 dark:border-blue-900/40 text-blue-600 dark:text-blue-400',
               )}
             >
-              <span className="text-[10px] font-black uppercase">{day.dayName.slice(0, 3)}</span>
+              <span className="text-[10px] font-black uppercase">{day.dayName}</span>
               {day.isRestDay ? (
                 <span className="text-[9px] font-bold opacity-60">Rest</span>
               ) : (

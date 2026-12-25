@@ -8,10 +8,10 @@ import {
   AppSettingsLink,
   SettingsChoice,
   SettingsLoading,
-  SettingsSaveStatus,
   SettingsSection,
   SettingsSwitch,
 } from '@/components/settings/settings-controls';
+import { ScheduleMode } from './_components/schedule-mode';
 import { RestTimerModal } from './_components/rest-timer-modal';
 
 export default function GymSettingsPage() {
@@ -20,9 +20,9 @@ export default function GymSettingsPage() {
   const seconds = settings.restTimerSeconds ?? 180;
   return (
     <SettingsContent>
-      <SettingsSaveStatus scope="workout" />
       {isLoaded ? (
         <>
+          <ScheduleMode />
           <SettingsSection
             title="Workout defaults"
             icon={Dumbbell}

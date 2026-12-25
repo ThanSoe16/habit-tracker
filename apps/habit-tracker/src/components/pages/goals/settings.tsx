@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { ConfirmationDialog } from '@/components/shared/dialog/confirmation-dialog';
 import {
   AppSettingsLink,
-  SettingsSaveStatus,
   SettingsSection,
   SettingsSwitch,
 } from '@/components/settings/settings-controls';
@@ -23,7 +22,6 @@ export default function GoalsSettingsPage() {
 
   return (
     <SettingsContent>
-      <SettingsSaveStatus scope="goals" />
       <SettingsSection
         title="Home"
         icon={House}

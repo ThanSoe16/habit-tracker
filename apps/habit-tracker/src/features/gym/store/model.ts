@@ -63,6 +63,8 @@ export const workoutLogSchema = z.object({
   id: z.string(),
   date: z.string(),
   dayIndex: z.number(),
+  cycle: z.boolean().optional(),
+  cycleWorkouts: z.number().int().min(1).max(7).optional(),
   dayTitle: z.string(),
   completed: z.boolean(),
   notes: z.string().optional(),
@@ -80,6 +82,11 @@ export type CompletedExerciseLog = z.infer<typeof completedExerciseLogSchema>;
 export type WorkoutLog = z.infer<typeof workoutLogSchema>;
 
 export const gymSettingsSchema = z.object({
+  rotating: z.boolean().optional(),
+  cyclePlan: z.array(planDaySchema).min(2).max(14).optional(),
+  savedCycleWorkouts: z.array(planDaySchema).max(7).optional(),
+  cycleStartAfter: z.string().date().optional(),
+  cycleStart: z.number().int().min(0).max(13).optional(),
   weightUnit: z.enum(['kg', 'lbs']),
   heightUnit: z.enum(['cm', 'ft-in']),
   heightCm: z.number(),

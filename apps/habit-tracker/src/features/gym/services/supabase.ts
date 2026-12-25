@@ -25,15 +25,19 @@ export const gymService = {
     const { data } = await readCompleteList(
       supabase
         .from('workout_logs')
-        .select('date_key,completed:workout_data->completed,exercises:workout_data->exercises', {
-          count: 'exact',
-        })
+        .select(
+          'date_key,cycle:workout_data->cycle,completed:workout_data->completed,exercises:workout_data->exercises',
+          {
+            count: 'exact',
+          },
+        )
         .order('date_key')
         .abortSignal(signal),
     );
     const rows = z
       .array(
         z.object({
+          cycle: z.boolean().optional(),
           completed: z.boolean().nullish(),
           exercises: z
             .array(z.object({ completedSets: z.number().optional().default(0) }))
@@ -42,7 +46,7 @@ export const gymService = {
       )
       .parse(data);
     return {
-      workouts: rows.filter((row) => row.completed).length,
+      workouts: rows.filter((row) => row.completed && (!row.cycle || row.exercises?.length)).length,
       sets: rows.reduce(
         (sum, row) =>
           sum +
@@ -62,6 +66,26 @@ export const gymService = {
       .maybeSingle();
     if (result.error) throw new DataRequestError('Could not load this workout.', result.error);
     return result.data ? resolveMediaTree(supabase, result.data.workout_data) : null;
+  },
+
+  async latestCycleDay() {
+    const { supabase } = await accountService.getClient();
+    const { data, error } = await supabase
+      .from('workout_logs')
+      .select('date_key,day:workout_data->dayIndex,workouts:workout_data->cycleWorkouts')
+      .eq('workout_data->>cycle', 'true')
+      .eq('workout_data->>completed', 'true')
+      .order('date_key', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new DataRequestError('Could not load cycle progress.', error);
+    return data
+      ? {
+          date: z.string().date().parse(data.date_key),
+          dayIndex: z.number().int().min(0).max(13).parse(data.day),
+          cycleWorkouts: z.number().int().min(1).max(7).nullish().parse(data.workouts) ?? 4,
+        }
+      : undefined;
   },
 
   async fetchGymPlans(): Promise<PlanDay[]> {
