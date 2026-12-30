@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { useGymStore } from '@/store/use-gym-store';
+import { useWorkoutDate } from '@/features/gym/hooks/use-workout-date';
 import { createCycle, cycleIndex, resizeCycle, workoutCount } from '@/features/gym/store/schedule';
 
 export function ScheduleMode() {
@@ -20,7 +21,8 @@ export function ScheduleMode() {
   const [setup, setSetup] = useState(false);
   const [editing, setEditing] = useState(false);
   const rotating = !!gymSettings.rotating;
-  const current = cycleIndex(state);
+  const today = useWorkoutDate();
+  const current = cycleIndex(state, today);
   const plan = gymSettings.cyclePlan;
 
   function switchMode(useCycle: boolean) {
@@ -28,7 +30,7 @@ export function ScheduleMode() {
     setSetup(useCycle && !plan);
     if (useCycle && !plan) return;
     updateGymSettings({ rotating: useCycle });
-    setActiveDayIndex(useCycle ? current : 0);
+    if (!useCycle) setActiveDayIndex(0);
   }
 
   return (
@@ -59,6 +61,7 @@ export function ScheduleMode() {
       )}
       {(setup || editing) && (
         <CycleSetup
+          today={today}
           initial={setup}
           onClose={() => {
             setEditing(false);
@@ -67,25 +70,38 @@ export function ScheduleMode() {
         />
       )}
       {rotating && !editing && (
-        <p className="text-xs text-muted-foreground">Finish each day in Today to advance.</p>
+        <p className="text-xs text-muted-foreground">
+          Finish workouts in Today. Rest days advance automatically.
+        </p>
       )}
     </SettingsSection>
   );
 }
 
-function CycleSetup({ initial, onClose }: { initial: boolean; onClose: () => void }) {
+function CycleSetup({
+  today,
+  initial,
+  onClose,
+}: {
+  today: string;
+  initial: boolean;
+  onClose: () => void;
+}) {
   const state = useGymStore();
-  const { gymSettings, weeklyPlan, updateGymSettings, setActiveDayIndex } = state;
+  const { gymSettings, weeklyPlan, updateGymSettings } = state;
   const plan = gymSettings.cyclePlan;
   const [workouts, setWorkouts] = useState(plan ? workoutCount(plan) : 4);
   const [rests, setRests] = useState(plan ? plan.length - workoutCount(plan) : 1);
   const [start, setStart] = useState<number>();
   const total = workouts + rests;
   const resized = resizeCycle(gymSettings, workouts, rests);
-  const suggested = cycleIndex({
-    ...state,
-    gymSettings: { ...gymSettings, cyclePlan: resized.cyclePlan },
-  });
+  const suggested = cycleIndex(
+    {
+      ...state,
+      gymSettings: { ...gymSettings, cyclePlan: resized.cyclePlan },
+    },
+    today,
+  );
   const startingDay = Math.min(start ?? suggested, total - 1);
 
   function save(source?: typeof weeklyPlan) {
@@ -93,10 +109,10 @@ function CycleSetup({ initial, onClose }: { initial: boolean; onClose: () => voi
       rotating: true,
       ...(source ? { cyclePlan: createCycle(source, workouts, rests) } : resized),
       cycleStart: startingDay,
+      cycleStartDate: today,
       cycleStartAfter: state.lastCycleDay?.date,
     };
     updateGymSettings(changes);
-    setActiveDayIndex(cycleIndex({ ...state, gymSettings: { ...gymSettings, ...changes } }));
     onClose();
   }
 

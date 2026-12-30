@@ -10,7 +10,6 @@ import type {
 
 export interface GymStore {
   lastCycleDay?: Pick<WorkoutLog, 'date' | 'dayIndex' | 'cycleWorkouts'>;
-  finishRestDay: (date: string) => Promise<void>;
   weeklyPlan: PlanDay[];
   customExercises: Exercise[];
   history: Record<string, WorkoutLog>; // key: YYYY-MM-DD

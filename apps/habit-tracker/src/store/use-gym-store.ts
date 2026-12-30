@@ -456,7 +456,16 @@ export const useGymStore = create<GymStore>()((set, get) => ({
   getWorkoutLogForDate: (dateStr) => {
     const state = get();
     const existing = state.history[dateStr];
-    if (existing) return existing;
+    // Only empty rest check-ins from the old cycle UI can yield to a scheduled workout.
+    const legacyRest =
+      existing &&
+      state.gymSettings.rotating &&
+      state.gymSettings.cyclePlan &&
+      isCycleRest(existing) &&
+      !existing.startedAt &&
+      !existing.exercises.length &&
+      (!state.lastCycleDay || dateStr > state.lastCycleDay.date);
+    if (existing && !legacyRest) return existing;
 
     const mappedDayIndex = scheduledDay(state, dateStr);
     const days = activePlan(state);
@@ -576,39 +585,11 @@ export const useGymStore = create<GymStore>()((set, get) => ({
     return initialLog;
   },
 
-  finishRestDay: async (dateStr) => {
-    const state = get();
-    const log = state.getWorkoutLogForDate(dateStr);
-    if (
-      !log?.cycle ||
-      !isCycleRest(log) ||
-      log.completed ||
-      log.exercises.length ||
-      (state.lastCycleDay && dateStr <= state.lastCycleDay.date)
-    )
-      return;
-    const revision = identityRevision();
-    const saved = await saveWorkoutLog(dateStr, {
-      ...log,
-      id: crypto.randomUUID(),
-      completed: true,
-      completedAt: new Date().toISOString(),
-    });
-    assertIdentityRevision(revision);
-    applyRemoteGymState(() =>
-      set((state) => ({
-        history: { ...state.history, [dateStr]: saved },
-        lastCycleDay: saved,
-      })),
-    );
-  },
-
   startWorkout: async (dateStr) => {
     const revision = identityRevision();
     const existing = get().history[dateStr];
-    if (existing?.startedAt || existing?.completed) return;
     const log = get().getWorkoutLogForDate(dateStr);
-    if (!log?.exercises.length) return;
+    if (!log?.exercises.length || log.startedAt || log.completed) return;
     const saved = await saveWorkoutLog(dateStr, {
       ...log,
       id: existing?.id ?? crypto.randomUUID(),

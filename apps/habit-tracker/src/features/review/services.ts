@@ -67,19 +67,28 @@ export async function reviewSessions(from: string, to: string, signal: AbortSign
     }));
 }
 
-export async function nextCycleDay() {
+export async function nextCycleDay(today: string) {
   const settings = await gymService.fetchGymSettings();
   if (!settings?.rotating) return null;
   const gymSettings = gymSettingsSchema
-    .pick({ rotating: true, cyclePlan: true, cycleStart: true, cycleStartAfter: true })
+    .pick({
+      rotating: true,
+      cyclePlan: true,
+      cycleStart: true,
+      cycleStartDate: true,
+      cycleStartAfter: true,
+    })
     .parse(settings);
   const plan = gymSettings.cyclePlan;
   if (!plan) return null;
   const lastCycleDay = await gymService.latestCycleDay();
-  const index = cycleIndex({
-    gymSettings: { ...DEFAULT_GYM_SETTINGS, ...gymSettings },
-    lastCycleDay,
-    weeklyPlan: [],
-  });
+  const index = cycleIndex(
+    {
+      gymSettings: { ...DEFAULT_GYM_SETTINGS, ...gymSettings },
+      lastCycleDay,
+      weeklyPlan: [],
+    },
+    today,
+  );
   return { day: index + 1, total: plan.length, title: plan[index].title };
 }

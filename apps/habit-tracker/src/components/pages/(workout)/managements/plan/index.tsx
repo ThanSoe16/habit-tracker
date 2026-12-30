@@ -9,12 +9,14 @@ import { ExerciseSelectorModal } from '../../workouts/_components/exercise-selec
 import { ExerciseGuideModal } from '../../workouts/_components/exercise-guide-modal';
 import { AddSetsModal } from './_components/add-sets-modal';
 
+import { useWorkoutDate } from '@/features/gym/hooks/use-workout-date';
 import { activePlan, cycleIndex, workoutCount } from '@/features/gym/store/schedule';
 
 export function PlanEditor() {
   const rotating = useGymStore((state) => !!state.gymSettings.rotating);
   const length = useGymStore((state) => activePlan(state).length);
-  const current = useGymStore(cycleIndex);
+  const today = useWorkoutDate();
+  const current = useGymStore((state) => cycleIndex(state, today));
   const loaded = useGymStore((state) => state.isLoaded);
   if (!loaded) return <p role="status">Loading plan…</p>;
   return (
@@ -25,19 +27,19 @@ export function PlanEditor() {
           <strong className="text-foreground">
             {current + 1} of {length}
           </strong>{' '}
-          · Finish each day in Today to advance.
+          · Finish workouts in Today. Rest days advance automatically.
         </p>
       )}
-      <DayEditor key={rotating ? length : 'weekly'} rotating={rotating} />
+      <DayEditor key={rotating ? length : 'weekly'} rotating={rotating} current={current} />
     </div>
   );
 }
 
-function DayEditor({ rotating }: { rotating: boolean }) {
+function DayEditor({ rotating, current }: { rotating: boolean; current: number }) {
   const weeklyPlan = useGymStore(activePlan);
   const {
-    activeDayIndex,
-    setActiveDayIndex,
+    activeDayIndex: weeklyDay,
+    setActiveDayIndex: setWeeklyDay,
     updateDayTitle,
     toggleRestDay,
     addExerciseToDay,
@@ -52,6 +54,9 @@ function DayEditor({ rotating }: { rotating: boolean }) {
     resetWeeklyPlanToDefault,
   } = useGymStore();
 
+  const [selectedCycleDay, setSelectedCycleDay] = useState<number>();
+  const activeDayIndex = rotating ? (selectedCycleDay ?? current) : weeklyDay;
+  const setActiveDayIndex = rotating ? setSelectedCycleDay : setWeeklyDay;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleInput, setTitleInput] = useState('');

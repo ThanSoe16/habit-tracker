@@ -72,6 +72,8 @@ export const gymService = {
       .select('date_key,day:workout_data->dayIndex,workouts:workout_data->cycleWorkouts')
       .eq('workout_data->>cycle', 'true')
       .eq('workout_data->>completed', 'true')
+      // Old manually completed rest entries can be logged late. Anchor to the workout.
+      .not('workout_data->exercises->0', 'is', null)
       .order('date_key', { ascending: false })
       .limit(1)
       .maybeSingle();

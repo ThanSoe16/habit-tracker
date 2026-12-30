@@ -85,6 +85,7 @@ export const gymSettingsSchema = z.object({
   rotating: z.boolean().optional(),
   cyclePlan: z.array(planDaySchema).min(2).max(14).optional(),
   savedCycleWorkouts: z.array(planDaySchema).max(7).optional(),
+  cycleStartDate: z.string().date().optional(),
   cycleStartAfter: z.string().date().optional(),
   cycleStart: z.number().int().min(0).max(13).optional(),
   weightUnit: z.enum(['kg', 'lbs']),
