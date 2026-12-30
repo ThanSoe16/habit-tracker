@@ -1,4 +1,4 @@
-import { reviewExpenses, reviewSessions } from '../src/features/review/services.ts';
+import { nextCycleDay, reviewExpenses, reviewSessions } from '../src/features/review/services.ts';
 import { test, beforeEach } from 'node:test';
 import { accountService } from '../src/lib/supabase/account-client.ts';
 import assert from 'node:assert/strict';
@@ -30,7 +30,12 @@ function mockRequests(t, respond) {
       or() {
         return query;
       },
-      not() {
+      limit(value) {
+        call.limit = value;
+        return query;
+      },
+      not(...args) {
+        call.not = args;
         return query;
       },
       abortSignal() {
@@ -753,6 +758,23 @@ test('review rejects a failed or incomplete read instead of showing a zero total
   const args = ['2026-01-05', '2026-01-07', new AbortController().signal];
   await assert.rejects(reviewExpenses(...args));
   await assert.rejects(reviewSessions(...args));
+});
+
+test('cycle progress uses the latest workout with exercises, ignoring late rest check-ins', async (t) => {
+  const { createCycle } = await import('../src/features/gym/store/schedule.ts');
+  const settings = { rotating: true, cyclePlan: createCycle([]) };
+  const calls = mockRequests(t, ({ table }) => ({
+    data:
+      table === 'user_profiles'
+        ? { gym_settings: settings }
+        : { date_key: '2026-12-29', day: 3, workouts: 4 },
+    error: null,
+  }));
+  assert.equal((await nextCycleDay('2026-12-30')).day, 5);
+  assert.equal((await nextCycleDay('2026-12-31')).day, 1);
+  assert.equal(calls[1].table, 'workout_logs');
+  assert.deepEqual(calls[1].not, ['workout_data->exercises->0', 'is', null]);
+  assert.equal(calls[1].limit, 1);
 });
 
 test('workout totals include weekly and cycle sessions across pages and exclude empty rest logs', async (t) => {

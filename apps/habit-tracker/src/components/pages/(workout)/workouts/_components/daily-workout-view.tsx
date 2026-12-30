@@ -1,5 +1,5 @@
 'use client';
-import { isCycleRest, cycleIndex } from '@/features/gym/store/schedule';
+import { isCycleRest } from '@/features/gym/store/schedule';
 import Link from 'next/link';
 import { useWorkoutLog } from '@/features/gym/services/queries';
 
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { WorkoutExercises } from './workout-exercises';
 import { WorkoutSessionTimes } from './workout-session-times';
 import { useGymStore } from '@/store/use-gym-store';
+import { useWorkoutDate } from '@/features/gym/hooks/use-workout-date';
 import { getLocalDateString } from '@/utils/date-utils';
 import { ExerciseGuideModal } from './exercise-guide-modal';
 import { RestTimerCountdownModal } from './rest-timer-countdown-modal';
@@ -22,8 +23,9 @@ interface DailyWorkoutViewProps {
   onGoToPlanEditor?: () => void;
 }
 
-export function DailyWorkoutView({ date = new Date(), ...props }: DailyWorkoutViewProps) {
-  const dateStr = getLocalDateString(date);
+export function DailyWorkoutView({ date, ...props }: DailyWorkoutViewProps) {
+  const today = useWorkoutDate();
+  const dateStr = date ? getLocalDateString(date) : today;
   const query = useWorkoutLog(dateStr);
   const loaded = useGymStore((state) => state.isLoaded);
   if (query.isPending || !loaded) return <p role="status">Loading workout...</p>;
@@ -77,14 +79,13 @@ function WorkoutSession({
   const notes = notesDraft ?? log?.notes ?? '';
   const canEdit = !!log?.startedAt && !log.completed && !pending;
 
-  const saveSession = async (action: 'start' | 'finish' | 'rest') => {
+  const saveSession = async (action: 'start' | 'finish') => {
     if (saving.current) return;
     saving.current = true;
     setPending(true);
     setSaveError(null);
     try {
-      if (action === 'rest') await useGymStore.getState().finishRestDay(dateStr);
-      else if (action === 'start') {
+      if (action === 'start') {
         await startWorkout(dateStr);
       } else {
         await finishWorkout(dateStr, notes);
@@ -99,7 +100,6 @@ function WorkoutSession({
     }
   };
 
-  const nextDay = useGymStore(cycleIndex) + 1;
   if (!log || log.exercises.length === 0) {
     return (
       <div className="bg-white dark:bg-zinc-900 rounded-3xl p-8 border border-gray-100 dark:border-zinc-800 text-center shadow-sm space-y-4">
@@ -112,22 +112,12 @@ function WorkoutSession({
           </h3>
           <p className="text-xs text-muted-foreground mt-1 max-w-xs mx-auto">
             {log && isCycleRest(log)
-              ? log.completed
-                ? `Rest day complete. Next up is Day ${nextDay}.`
-                : 'Finish your rest day to advance the cycle.'
+              ? log.dayIndex + 1 === gymSettings.cyclePlan?.length
+                ? 'Day 1 starts tomorrow.'
+                : 'Tomorrow is another rest day.'
               : 'No exercises planned for today.'}
           </p>
         </div>
-        {log && isCycleRest(log) && !log.completed && (
-          <Button disabled={pending} onClick={() => void saveSession('rest')}>
-            {pending ? 'Saving…' : 'Finish rest day'}
-          </Button>
-        )}
-        {saveError && (
-          <p role="alert" className="text-destructive">
-            {saveError}
-          </p>
-        )}
         {log?.cycle && !isCycleRest(log) && (
           <Link className="block text-sm font-bold text-primary" href="/managements/plan">
             Add exercises to Day {log.dayIndex + 1}

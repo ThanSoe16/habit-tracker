@@ -1,3 +1,4 @@
+import { differenceInCalendarDays, parseISO } from 'date-fns';
 import type { GymStore } from './types';
 import type { PlanDay } from './model';
 
@@ -45,25 +46,36 @@ export function isCycleRest(log: { cycle?: boolean; dayIndex: number; cycleWorko
   return !!log.cycle && log.dayIndex >= (log.cycleWorkouts ?? 4);
 }
 
-export function cycleIndex({ gymSettings, lastCycleDay }: Schedule) {
+export function cycleIndex({ gymSettings, lastCycleDay }: Schedule, date: string) {
   const plan = gymSettings.cyclePlan;
   if (!plan) return 0;
-  // A manual start takes precedence until the next completed cycle day.
+  const workouts = workoutCount(plan);
+  // Workouts wait for completion. Only consecutive rest days advance with the calendar.
   if (
     !lastCycleDay ||
     (gymSettings.cycleStartAfter && lastCycleDay.date <= gymSettings.cycleStartAfter)
   ) {
-    return Math.min(gymSettings.cycleStart ?? 0, plan.length - 1);
+    const start = Math.min(gymSettings.cycleStart ?? 0, plan.length - 1);
+    if (start < workouts) return start;
+    // Older manual starts have no date. Don't leave them stuck on rest forever.
+    if (!gymSettings.cycleStartDate) return 0;
+    const elapsed = differenceInCalendarDays(parseISO(date), parseISO(gymSettings.cycleStartDate));
+    // A manual rest chosen after today's workout starts on the following day.
+    const delay = gymSettings.cycleStartDate === lastCycleDay?.date ? 1 : 0;
+    const index = start + Math.max(0, elapsed - delay);
+    return index < plan.length ? index : 0;
   }
-  const workouts = workoutCount(plan);
-  const previousWorkouts = lastCycleDay.cycleWorkouts ?? 4;
+
   const next = lastCycleDay.dayIndex + 1;
-  if (next <= previousWorkouts) return Math.min(next, workouts);
-  const nextRest = workouts + next - previousWorkouts;
-  return nextRest < plan.length ? nextRest : 0;
+  // Expanding a cycle after its last workout should preserve the recovery period.
+  if (next < Math.min(workouts, lastCycleDay.cycleWorkouts ?? 4)) return next;
+  const elapsed = differenceInCalendarDays(parseISO(date), parseISO(lastCycleDay.date));
+  // The first rest day is the day after the last workout.
+  const index = workouts + Math.max(0, elapsed - 1);
+  return index < plan.length ? index : 0;
 }
 
 export function scheduledDay(state: Schedule, date: string) {
-  if (state.gymSettings.rotating && state.gymSettings.cyclePlan) return cycleIndex(state);
+  if (state.gymSettings.rotating && state.gymSettings.cyclePlan) return cycleIndex(state, date);
   return (new Date(date + 'T00:00:00').getDay() + 6) % 7;
 }

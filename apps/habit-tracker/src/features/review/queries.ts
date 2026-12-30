@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useQueryIdentity } from '@/components/providers/query-provider';
 import { requireIdentity } from '@/lib/supabase/require-identity';
+import { useWorkoutDate } from '@/features/gym/hooks/use-workout-date';
 import { nextCycleDay, reviewExpenses, reviewSessions } from './services';
 import type { reviewWeek } from './summary';
 
@@ -24,12 +25,13 @@ export function useReviewData({ from, to, compareFrom }: ReturnType<typeof revie
       return reviewExpenses(compareFrom, to, signal);
     },
   });
+  const today = useWorkoutDate();
   const cycle = useQuery({
     ...options,
-    queryKey: ['gym', userId, 'review-cycle'],
+    queryKey: ['gym', userId, 'review-cycle', today],
     queryFn: async () => {
       await requireIdentity(userId!);
-      return nextCycleDay();
+      return nextCycleDay(today);
     },
   });
   return { sessions, expenses, cycle };
